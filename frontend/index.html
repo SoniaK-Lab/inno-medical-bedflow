@@ -15,7 +15,7 @@ main{min-width:0}.topbar{background:#fff;border-bottom:1px solid var(--line);pad
 <div class="shell">
 <aside class="side"><div class="brand">BEST<span>FLOW</span></div><div class="tagline">HOSPITAL OPERATIONS INTELLIGENCE</div>
 <div class="navlabel">Workspace</div><nav class="nav">
-<a class="active" href="#overview"><span class="ico">◫</span>Overview</a><a href="#emergency"><span class="ico">＋</span>Emergency</a><a href="#patient"><span class="ico">⇄</span>Patient flow</a><a href="#workforce"><span class="ico">♙</span>Workforce</a><a href="#forecasts"><span class="ico">⌁</span>Forecasts</a><a href="#realdata"><span class="ico">▥</span>Real-data study</a><a href="#quality"><span class="ico">◈</span>Data & quality</a>
+<a class="active" href="#overview"><span class="ico">◫</span>Overview</a><a href="#emergency"><span class="ico">＋</span>Emergency</a><a href="#patient"><span class="ico">⇄</span>Patient flow</a><a href="#workforce"><span class="ico">♙</span>Workforce</a><a href="#forecasts"><span class="ico">⌁</span>Forecasts</a><a href="#icu"><span class="ico">ICU</span>ICU capacity</a><a href="#realdata"><span class="ico">▥</span>Real-data study</a><a href="#quality"><span class="ico">◈</span>Data & quality</a>
 </nav><div class="sidefoot">BESTFLOW • PROTOTYPE<br>Operational analytics only</div></aside>
 <main><header class="topbar"><div><strong>Hospital command centre</strong><div class="crumb">Operations / Overview</div></div><div class="topright"><span class="pill dot" id="apiState">API checking</span><span class="pill" id="demoFlag">Synthetic demo data</span><span class="pill" id="clock">--</span><button class="btn" id="loadDemo">Load demo data</button><button class="btn secondary" id="refresh">Refresh</button></div></header>
 <div class="content">
@@ -49,7 +49,9 @@ main{min-width:0}.topbar{background:#fff;border-bottom:1px solid var(--line);pad
 <div class="card"><div class="cardtitle">Workforce demand forecast</div><div class="cardhint">Aggregate required headcount by hour and role</div><div id="wfForecast"><div class="empty">Load demo data to run forecast.</div></div><div id="wfModel" class="legend"></div></div></div>
 <div class="notice" style="margin-top:14px">Forecasts are prototype estimates from simple baselines. The displayed 90% empirical error band is based on pooled one-step rolling-origin errors; it is not a calibrated multi-step prediction interval, not a guarantee of coverage and not a safe-staffing recommendation.</div></section>
 
-<section class="section" id="realdata"><div class="sectionhead"><div><h2>05 / Real-data occupancy study</h2><p>Retrospective external-data experiment using the University of Utah ADT room-occupancy workbook (2018 study period; dates redacted).</p></div><span class="badge">Real, de-identified source data</span></div>
+<section class="section" id="icu"><div class="sectionhead"><div><h2>05 / ICU Capacity Intelligence</h2><p>RKI/DIVI Germany-wide adult ICU capacity research baseline; retrospective data through 4 April 2023.</p></div><span class="badge">Real aggregate source data</span></div><div class="grid kpis" id="icuKpis"><div class="card"><div class="empty">Loading ICU research metrics…</div></div></div><div class="grid two" style="margin-top:14px"><div class="card"><div class="cardtitle">Historical 7-day occupied-bed forecast (cutoff 2023-04-04)</div><div id="icuOccupied" class="tablewrap"></div></div><div class="card"><div class="cardtitle">Historical 7-day free-bed forecast (cutoff 2023-04-04)</div><div id="icuFree" class="tablewrap"></div></div></div><div class="notice" id="icuNote" style="margin-top:14px">Retrospective national aggregate baseline; not live hospital capacity or a staffing recommendation.</div></section>
+
+<section class="section" id="realdata"><div class="sectionhead"><div><h2>06 / Real-data occupancy study</h2><p>Retrospective external-data experiment using the University of Utah ADT room-occupancy workbook (2018 study period; dates redacted).</p></div><span class="badge">Real, de-identified source data</span></div>
 <div class="grid kpis">
 <div class="card"><div class="kpi-accent"></div><div class="kpi-label">Observed study days</div><div class="kpi-value">56</div><div class="kpi-foot">StudyDay 1–56; not calendar dates</div></div>
 <div class="card"><div class="kpi-accent" style="background:var(--teal)"></div><div class="kpi-label">Room aliases</div><div class="kpi-value">20</div><div class="kpi-foot">No ward mapping supplied</div></div>
@@ -78,7 +80,7 @@ main{min-width:0}.topbar{background:#fff;border-bottom:1px solid var(--line);pad
 <p class="sub">Dataset: <a href="https://hive.utah.edu/records/en89r-kqb67" target="_blank" rel="noopener">Official dataset record and download</a> · DOI: <a href="https://doi.org/10.7278/S50d-6wz0-jk8j" target="_blank" rel="noopener">10.7278/S50d-6wz0-jk8j</a> · License: CC BY-NC; attribution required, non-commercial reuse only.</p>
 <p class="sub">Reproduce locally with <code>python -m inno_medical_bedflow prepare-utah</code>, then <code>python scripts/train_utah_occupancy.py</code>. Full methods and limits: <a href="https://github.com/SoniaK-Lab/inno-medical-bedflow/blob/Sonia-Kazemi/docs/UTAH_REAL_DATA_EXPERIMENT.md" target="_blank" rel="noopener">real-data experiment report</a>.</p></div></section>
 
-<section class="section" id="quality"><div class="sectionhead"><div><h2>06 / Data quality & provenance</h2><p>Source, status and limitations for each calculated module.</p></div></div>
+<section class="section" id="quality"><div class="sectionhead"><div><h2>07 / Data quality & provenance</h2><p>Source, status and limitations for each calculated module.</p></div></div>
 <div class="card"><div class="tablewrap"><table><thead><tr><th>Module</th><th>API endpoint</th><th>Result type</th><th>Quality</th><th>Data as of</th></tr></thead><tbody id="provenance"><tr><td colspan="5" class="empty">No module results yet.</td></tr></tbody></table></div><div id="limitations" class="notice" style="margin-top:14px">Load data to inspect module limitations.</div></div></section>
 <div class="notice">Privacy & safety: the demo uses generated synthetic records and pseudonymous references. Do not enter names, medical record numbers, clinical notes or direct identifiers. Emergency and patient-flow metrics are descriptive only. Workforce coverage does not validate competencies, fatigue, labor rules or safe staffing ratios. This prototype has no authentication and is not production-secured.</div>
 <div class="foot">BESTFLOW • Prototype build • Synthetic demo modules + separate real-data occupancy study • Not for clinical decision-making</div>
@@ -274,6 +276,21 @@ async function loadWorkforceResearch(){
   $("wfResearchNote").textContent=(data.interpretation||"Research baseline only.")+" "+(data.license_note||"");
  }catch(error){state.textContent="Research model not available: "+error.message;target.innerHTML="";}
 }
+async function loadIcuResearch(){
+ const kpis=$("icuKpis");
+ try{
+  const response=await fetch("/api/v1/icu-capacity/research-metrics",{cache:"no-store"});
+  const data=await response.json();if(!response.ok)throw Error(data.error||("HTTP "+response.status));
+  const latest=data.latest_observed||{}, models=data.models||{};
+  const items=[["Occupied adult ICU beds",latest.occupied_adult_icu_beds],["Free adult ICU beds",latest.free_adult_icu_beds],["COVID ICU patients",latest.covid_icu_patients],["Reporting ICU units",latest.reporting_icu_units]];
+  kpis.innerHTML=items.map(([label,value])=>'<div class="card"><div class="kpi-accent"></div><div class="kpi-label">'+label+'</div><div class="kpi-value">'+num(value)+'</div><div class="kpi-foot">As of '+latest.date+'</div></div>').join("");
+  for(const [key,target] of [["occupied_adult_icu_beds","icuOccupied"],["free_adult_icu_beds","icuFree"]]){
+   const m=models[key]||{};
+   $(target).innerHTML='<div class="cardhint">Selected: '+m.strategy+' · MAE '+num(m.validation_mae)+' · RMSE '+num(m.validation_rmse)+'</div><table><thead><tr><th>Date</th><th>Forecast beds</th></tr></thead><tbody>'+(m.forecast_dates||[]).map((date,i)=>'<tr><td>'+date+'</td><td>'+num((m.forecast||[])[i])+'</td></tr>').join("")+'</tbody></table>';
+  }
+  $("icuNote").textContent="Training: "+data.training.daily_observations+" daily observations; "+data.training.rolling_origins+" expanding-window origins; 7-day horizon. "+(data.limitations||[]).join(" ");
+ }catch(error){kpis.innerHTML='<div class="card"><div class="empty">ICU research model unavailable: '+error.message+'</div></div>';}
+}
 async function checkApi(){
  try{const r=await fetch("/health",{cache:"no-store"});const d=await r.json();$("apiState").textContent=r.ok?"API online":"API unavailable"}
  catch(e){$("apiState").textContent="API unavailable"}
@@ -281,5 +298,5 @@ async function checkApi(){
 $("loadDemo").addEventListener("click",loadAll);$("refresh").addEventListener("click",loadAll);
 $("clock").textContent=new Date().toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
 document.querySelectorAll(".nav a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll(".nav a").forEach(x=>x.classList.remove("active"));a.classList.add("active")}));
-checkApi();loadWorkforceResearch();
+checkApi();loadWorkforceResearch();loadIcuResearch();
 </script></body></html>

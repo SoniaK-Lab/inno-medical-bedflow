@@ -66,5 +66,6 @@ This catalogue defines the intended product scope. A listed module is a planned 
 - `emergency_flow`: emergency arrival, assessment-wait and completed length-of-stay summaries. API: `POST /api/v1/emergency/summary`.
 - `patient_flow`: descriptive admission, transfer and discharge event summaries. API: `POST /api/v1/patient-flow/summary`.
 - `workforce_coverage`: role-level shift coverage from aggregate required/assigned headcounts. API: `POST /api/v1/workforce/coverage`.
+- `icu_capacity_intelligence`: read-only RKI/DIVI Germany-wide adult ICU capacity research metrics and historical 7-day baseline forecasts. API: `GET /api/v1/icu-capacity/research-metrics`. Source snapshot ends 2023-04-04; not live hospital capacity. See `docs/RKI_ICU_CAPACITY_EXPERIMENT.md`.
 
 These are prototype analytics modules using supplied event/aggregate inputs. They do not connect to hospital source systems, infer live bed census, validate safe staffing, or make clinical decisions. See `docs/BESTFLOW_PATIENT_FLOW.md` and `docs/BESTFLOW_WORKFORCE.md`.

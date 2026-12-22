@@ -22,7 +22,7 @@ class BestFlowApiTests(unittest.TestCase):
 
     def test_health_and_module_discovery(self):
         self.assertEqual(self.request("/health")["body"]["status"], "ok")
-        self.assertEqual(self.request("/api/v1/modules")["body"]["modules"], ["emergency_flow", "patient_flow", "workforce_coverage", "patient_flow_forecast", "workforce_demand_forecast"])
+        self.assertEqual(self.request("/api/v1/modules")["body"]["modules"], ["emergency_flow", "patient_flow", "workforce_coverage", "patient_flow_forecast", "workforce_demand_forecast", "icu_capacity_intelligence"])
 
     def test_emergency_summary_contract_does_not_echo_visit_ids(self):
         result = self.request("/api/v1/emergency/summary", "POST", {
@@ -59,13 +59,25 @@ class BestFlowApiTests(unittest.TestCase):
         self.assertEqual(captured["status"], "200 OK")
         self.assertEqual(captured["headers"]["Content-Type"], "text/html; charset=utf-8")
         self.assertIn("Hospital operations overview", body)
-        for section in ("overview", "emergency", "patient", "workforce", "forecasts", "realdata", "quality"):
+        for section in ("overview", "emergency", "patient", "workforce", "forecasts", "icu", "realdata", "quality"):
             self.assertIn('id="' + section + '"', body)
         self.assertIn("Load demo data", body)
         self.assertIn("MatchRN real-world workforce research", body)
         self.assertIn("/api/v1/workforce/research-metrics", body)
         self.assertIn("/api/v1/patient-flow/forecast", body)
+        self.assertIn("/api/v1/icu-capacity/research-metrics", body)
         self.assertIn("/api/v1/emergency/summary", body); self.assertIn("Real-data occupancy study", body); self.assertIn("0.925", body); self.assertIn("hive.utah.edu/records/en89r-kqb67", body)
+
+    def test_icu_capacity_research_metrics_endpoint(self):
+        result = self.request("/api/v1/icu-capacity/research-metrics")
+        self.assertEqual(result["status"], "200 OK")
+        body = result["body"]
+        self.assertEqual(body["module"], "icu_capacity_intelligence")
+        self.assertEqual(body["training"]["daily_observations"], 1111)
+        self.assertEqual(body["training"]["rolling_origins"], 27)
+        self.assertEqual(body["latest_observed"]["date"], "2023-04-04")
+        self.assertEqual(body["models"]["occupied_adult_icu_beds"]["strategy"], "seasonal_naive_7")
+        self.assertAlmostEqual(body["models"]["occupied_adult_icu_beds"]["validation_mae"], 158.708995, places=5)
 
     def test_workforce_research_metrics_endpoint(self):
         result = self.request("/api/v1/workforce/research-metrics")

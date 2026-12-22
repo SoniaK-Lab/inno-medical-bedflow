@@ -113,3 +113,7 @@ The MatchRN nurse survey dataset from 26 Swiss acute-care hospitals (2018) is no
 This is survey-based retrospective research, not live staffing data. The supplied README and online Zenodo metadata have displayed different license labels; verify the governing terms before reuse. The models are not safe-staffing, rostering, clinical or employee-performance tools.
 
 Repeated grouped validation: run python scripts/validate_matchrn_grouped.py --csv path/to/Nurse_shift_staffing_workloadMatchRN_2018.csv --repeats 10. The 10 repeated grouped-hospital holdout summary is saved locally as data/processed/matchrn/repeated_validation.json and exposed by the workforce research metrics API.
+
+### RKI/DIVI real-data ICU capacity experiment
+
+A historical RKI/DIVI dataset snapshot (Germany-wide adult ICU series, 2020-03-20 through 2023-04-04) has been evaluated with expanding-window rolling-origin baselines. The selected seasonal-naive 7-day model achieved MAE 158.709 beds for occupied beds and 137.270 beds for free beds across 27 origins. The read-only research endpoint is GET /api/v1/icu-capacity/research-metrics. The raw CSV and trained JSON artifact are local-only under data/processed/rki_icu/ and are not committed. Reproduce with python scripts/train_rki_icu.py after placing Intensivregister_Deutschland_Kapazitaeten.csv in that directory. Full methods, RKI attribution and limitations: docs/RKI_ICU_CAPACITY_EXPERIMENT.md. Important: the uploaded snapshot ends in April 2023; these are retrospective research results, not current ICU capacity or a current forecast.
