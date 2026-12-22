@@ -35,10 +35,10 @@
 
 ## راه‌اندازی سریع
 ```bash
-pip install -r requirements.txt           # فقط numpy
+pip install -r requirements.txt
 export PYTHONPATH=src
-python -m inno_medical_bedflow generate --out data/sample # تولید داده‌ی مصنوعی (قطعی با seed)
-python -m inno_medical_bedflow validate                   # اجرای معیارهای TRL 4 روی ۳ seed
+python -m inno_medical_bedflow generate --out data/sample
+python -m inno_medical_bedflow validate
 python -m inno_medical_bedflow demo
 python -m unittest discover -s tests -v
 ```
@@ -51,13 +51,23 @@ python -m unittest discover -s tests -v
 
 > ⚠️ همه‌ی اعداد روی داده‌ی مصنوعی‌اند و ادعای عملکرد بالینی یا میدانی نیستند.
 
-## داده‌ی بیرونی Utah (مرحله‌ی آماده‌سازی)
+## داده‌ی بیرونی Utah
 
-یک مبدل مستقل و محافظه‌کار برای استخراج بازه‌های اشغال اتاق از فایل Excel دیتاست Utah اضافه شده است. این مسیر هنوز به مدل پیش‌بینی متصل نیست و ظرفیت تخت یا عضویت بخش را حدس نمی‌زند.
+مبدل مستقل و محافظه‌کار، بازه‌های اشغال اتاق را از فایل Excel دیتاست Utah استخراج می‌کند. این مسیر ظرفیت تخت یا عضویت بخش را حدس نمی‌زند.
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 PYTHONPATH=src python -m inno_medical_bedflow prepare-utah
 ```
 
-خروجی‌ها در `data/processed/utah_adt/` نوشته می‌شوند. جزئیات قالب خروجی و محدودیت‌ها: [docs/UTAH_INGESTION.md](docs/UTAH_INGESTION.md). تست‌های مبدل در `tests/test_utah.py` قرار دارند.
+خروجی‌های ingestion در `data/processed/utah_adt/` نوشته می‌شوند. جزئیات: [مستندات ingestion](docs/UTAH_INGESTION.md).
+
+### آزمایش baseline روی داده‌ی Utah
+
+پس از آماده‌سازی داده، سه baseline ساده با ارزیابی زمانی expanding-window مقایسه می‌شوند:
+
+```bash
+PYTHONPATH=src python -m inno_medical_bedflow backtest-utah
+```
+
+این آزمایش MAE و RMSE را برای میانگین و اوج اتاق‌های هم‌زمان اشغال‌شده گزارش می‌کند. `lag_7` فقط benchmark با فاصله‌ی هفت StudyDay است، نه الگوی اثبات‌شده‌ی روزهای هفته؛ چون تاریخ تقویمی در داده‌ی در دسترس نیست. خروجی‌ها: `baseline_backtest.json` و `baseline_backtest_summary.csv`. این نتیجه اعتبارسنجی بالینی یا اثبات TRL 5 نیست. مستندات: [UTAH_BASELINE.md](docs/UTAH_BASELINE.md).

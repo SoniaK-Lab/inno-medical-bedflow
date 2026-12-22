@@ -1,6 +1,6 @@
-"""Command line: synthetic validation, demo, and conservative Utah ingestion."""
+"""Command line: synthetic validation, Utah ingestion, and room-occupancy baselines."""
 import argparse, csv, json, os, sys
-from . import core, utah
+from . import baseline, core, utah
 
 
 def write_tables(tables, out):
@@ -56,6 +56,12 @@ def main(argv=None):
     u = sub.add_parser("prepare-utah", help="extract documented room-occupancy intervals from the Utah workbook")
     u.add_argument("--input", default="data/external/utah_adt/ADT_UU_redacted.xlsx")
     u.add_argument("--out", default="data/processed/utah_adt")
+    b = sub.add_parser("backtest-utah", help="evaluate simple chronological baselines on prepared Utah daily metrics")
+    b.add_argument("--input", default="data/processed/utah_adt/daily_occupancy_metrics.csv")
+    b.add_argument("--out", default="data/processed/utah_adt")
+    b.add_argument("--initial-train", type=int, default=28)
+    b.add_argument("--horizon", type=int, default=7)
+    b.add_argument("--step", type=int, default=7)
     d = sub.add_parser("demo"); d.add_argument("--seed", type=int, default=0)
     a = p.parse_args(argv)
     if a.cmd == "generate":
@@ -73,6 +79,13 @@ def main(argv=None):
         report = utah.prepare(a.input, a.out)
         print(json.dumps(report, indent=2, ensure_ascii=False))
         return 1 if report["invalid_intervals"] else 0
+    elif a.cmd == "backtest-utah":
+        rows = baseline.read_daily_metrics(a.input)
+        report = baseline.rolling_origin_backtest(rows, a.initial_train, a.horizon, a.step)
+        baseline.write_backtest(report, a.out)
+        print(json.dumps({k: report[k] for k in ("method", "initial_train_days", "horizon_days",
+                         "step_days", "study_day_count", "origin_count", "summary", "limitations")},
+                         indent=2, ensure_ascii=False))
     else:
         print(core.demo(a.seed))
     return 0
