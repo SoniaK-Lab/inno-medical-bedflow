@@ -17,6 +17,8 @@ Bind to loopback for local development. The example server is not a production s
 
 ## Endpoints
 
+| GET | `/dashboard` | Same-origin emergency operations dashboard |
+
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/health` | Liveness response |
@@ -53,3 +55,5 @@ python -m unittest tests.test_bestflow_api -v
 ```
 
 The tests use synthetic fixtures and the standard-library WSGI test harness.
+
+See [dashboard usage and safety limits](BESTFLOW_DASHBOARD.md) for the browser interface.

@@ -1,9 +1,10 @@
-﻿"""Small WSGI API for BestFlow's versioned module contracts.
+"""Small WSGI API for BestFlow's versioned module contracts.
 
 This adapter deliberately uses only the Python standard library. Put an
 identity-aware reverse proxy in front of it before any shared deployment.
 """
 import json
+from pathlib import Path
 from datetime import datetime
 from typing import Any, Callable
 
@@ -60,6 +61,18 @@ def create_app():
     def app(environ, start_response):
         method = environ.get("REQUEST_METHOD", "GET").upper()
         path = environ.get("PATH_INFO", "/")
+        if path in {"/", "/dashboard"}:
+            if method != "GET":
+                return _json_response(start_response, "405 Method Not Allowed", {"error": "method_not_allowed"})
+            dashboard = Path(__file__).resolve().parents[3] / "frontend" / "index.html"
+            try:
+                body = dashboard.read_bytes()
+            except OSError:
+                return _json_response(start_response, "404 Not Found", {"error": "dashboard_not_found"})
+            start_response("200 OK", [("Content-Type", "text/html; charset=utf-8"),
+                ("Content-Length", str(len(body))), ("Cache-Control", "no-store"),
+                ("X-Content-Type-Options", "nosniff")])
+            return [body]
         if path == "/health":
             if method != "GET":
                 return _json_response(start_response, "405 Method Not Allowed", {"error": "method_not_allowed"})

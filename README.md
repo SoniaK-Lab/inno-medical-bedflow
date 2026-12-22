@@ -86,3 +86,7 @@ A dependency-free WSGI API now exposes health, module discovery, and descriptive
 ### BestFlow PostgreSQL persistence foundation
 
 An optional PostgreSQL adapter and initial aggregate-results migration are available. See [PostgreSQL setup and deployment limits](docs/BESTFLOW_POSTGRES.md). No live database is provisioned or connected by this repository change.
+
+### BestFlow emergency dashboard
+
+A lightweight same-origin dashboard is served at `/dashboard` by the local API. It supports a synthetic example and descriptive emergency-flow metrics. See [dashboard setup and safety limits](docs/BESTFLOW_DASHBOARD.md).

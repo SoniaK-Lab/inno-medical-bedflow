@@ -1,4 +1,4 @@
-﻿import io
+import io
 import json
 import unittest
 
@@ -49,6 +49,17 @@ class BestFlowApiTests(unittest.TestCase):
         wrong_method = self.request("/health", "POST", {})
         self.assertEqual(wrong_type["status"], "415 Unsupported Media Type")
         self.assertEqual(wrong_method["status"], "405 Method Not Allowed")
+
+    def test_dashboard_is_served_from_same_origin(self):
+        captured = {}
+        def start_response(status, headers):
+            captured["status"], captured["headers"] = status, dict(headers)
+        environ = {"REQUEST_METHOD": "GET", "PATH_INFO": "/dashboard", "wsgi.input": io.BytesIO(b"")}
+        body = b"".join(self.app(environ, start_response)).decode("utf-8")
+        self.assertEqual(captured["status"], "200 OK")
+        self.assertEqual(captured["headers"]["Content-Type"], "text/html; charset=utf-8")
+        self.assertIn("Emergency operations overview", body)
+        self.assertIn("/api/v1/emergency/summary", body)
 
     def test_unknown_route(self):
         self.assertEqual(self.request("/missing")["status"], "404 Not Found")
