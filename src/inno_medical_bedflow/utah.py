@@ -136,15 +136,24 @@ def read_intervals(workbook_path):
     return intervals, report
 
 
-def daily_occupancy_metrics(intervals):
-    """Summarize observed room occupancy without assuming hospital capacity."""
+def daily_occupancy_metrics(intervals, study_days=None):
+    """Summarize observed room occupancy, retaining explicitly observed zero days.
+
+    study_days should come from source rows, not be inferred by filling gaps
+    between minimum and maximum day numbers: missing study days are not evidence
+    of zero occupancy.
+    """
     by_day = {}
     for item in intervals:
         by_day.setdefault(item["study_day"], []).append(item)
 
+    days = set(by_day)
+    if study_days is not None:
+        days.update(study_days)
+
     summaries = []
-    for day in sorted(by_day):
-        rows = by_day[day]
+    for day in sorted(days):
+        rows = by_day.get(day, [])
         events = []
         room_intervals = {}
         for item in rows:
@@ -196,7 +205,7 @@ def daily_occupancy_metrics(intervals):
 def prepare(workbook_path, output_dir):
     """Export normalized room intervals, daily metrics, and a quality report."""
     intervals, report = read_intervals(workbook_path)
-    daily = daily_occupancy_metrics(intervals)
+    daily = daily_occupancy_metrics(intervals, study_days=report["study_days"])
     os.makedirs(output_dir, exist_ok=True)
     fields = ["study_day", "room_alias", "patient_alias", "slot",
               "start_minute", "end_minute", "duration_minutes"]
