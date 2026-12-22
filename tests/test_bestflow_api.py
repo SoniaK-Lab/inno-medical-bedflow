@@ -22,7 +22,7 @@ class BestFlowApiTests(unittest.TestCase):
 
     def test_health_and_module_discovery(self):
         self.assertEqual(self.request("/health")["body"]["status"], "ok")
-        self.assertEqual(self.request("/api/v1/modules")["body"]["modules"], ["emergency_flow", "patient_flow", "workforce_coverage"])
+        self.assertEqual(self.request("/api/v1/modules")["body"]["modules"], ["emergency_flow", "patient_flow", "workforce_coverage", "patient_flow_forecast", "workforce_demand_forecast"])
 
     def test_emergency_summary_contract_does_not_echo_visit_ids(self):
         result = self.request("/api/v1/emergency/summary", "POST", {

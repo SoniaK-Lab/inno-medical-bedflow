@@ -7,6 +7,7 @@ from typing import Any, Callable
 from bestflow.modules.emergency.analytics import EmergencyVisit, analyze_emergency_flow
 from bestflow.modules.patient_flow import MovementEvent, analyze_patient_flow
 from bestflow.modules.workforce import ShiftAssignment, analyze_staffing_coverage
+from bestflow.api.forecasts import patient_forecast, workforce_forecast
 
 _MAX_BODY_BYTES = 1_000_000
 
@@ -115,10 +116,12 @@ def create_app():
         if path == "/api/v1/modules":
             if method != "GET":
                 return _json_response(start_response, "405 Method Not Allowed", {"error": "method_not_allowed"})
-            return _json_response(start_response, "200 OK", {"modules": ["emergency_flow", "patient_flow", "workforce_coverage"]})
+            return _json_response(start_response, "200 OK", {"modules": ["emergency_flow", "patient_flow", "workforce_coverage", "patient_flow_forecast", "workforce_demand_forecast"]})
         handlers = {"/api/v1/emergency/summary": ("POST", _emergency_summary),
             "/api/v1/patient-flow/summary": ("POST", _patient_flow),
-            "/api/v1/workforce/coverage": ("POST", _workforce_coverage)}
+            "/api/v1/workforce/coverage": ("POST", _workforce_coverage),
+            "/api/v1/patient-flow/forecast": ("POST", patient_forecast),
+            "/api/v1/workforce/forecast": ("POST", workforce_forecast)}
         if path not in handlers:
             return _json_response(start_response, "404 Not Found", {"error": "not_found"})
         expected_method, handler = handlers[path]

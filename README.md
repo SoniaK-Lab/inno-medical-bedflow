@@ -95,3 +95,7 @@ A lightweight same-origin dashboard is served at `/dashboard` by the local API. 
 ### BestFlow operations modules
 
 The API now exposes three prototype analytics modules: Emergency Flow (`POST /api/v1/emergency/summary`), Patient Flow ADT (`POST /api/v1/patient-flow/summary`), and Workforce Coverage (`POST /api/v1/workforce/coverage`). Module discovery is available at `GET /api/v1/modules`. See [patient-flow scope](docs/BESTFLOW_PATIENT_FLOW.md), [workforce coverage scope](docs/BESTFLOW_WORKFORCE.md), and the [module catalogue](docs/BESTFLOW_MODULE_CATALOG.md). These modules are descriptive prototypes; they are not connected to live hospital systems and do not provide clinical decisions, bed census, safe-staffing validation, or automated scheduling.
+
+### BestFlow forecasting models
+
+Two forecast endpoints now provide hourly operational point forecasts: POST /api/v1/patient-flow/forecast and POST /api/v1/workforce/forecast. The shared engine selects between a 24-hour seasonal-naive baseline and a trailing 24-hour mean using chronological holdout MAE. It requires at least 48 consecutive hourly observations and supports horizons up to 168 hours. See [forecast model design, input contracts and limitations](docs/BESTFLOW_FORECASTING_MODELS.md). Forecasts are prototypes, not clinical predictions or safe-staffing recommendations.
