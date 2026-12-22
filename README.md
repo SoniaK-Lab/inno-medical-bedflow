@@ -115,6 +115,10 @@ python -m pip install -e ".[icu-ml]"
 python scripts/train_rki_icu.py
 ```
 
+## مقایسه مدل‌های پیش‌بینی تخت نیویورک
+
+[گزارش مقایسه Ridge، Random Forest، XGBoost و LightGBM](docs/NY_MODEL_COMPARISON.md) و [نتایج هر افق](models/ny_herds/comparison.json) در دسترس است. مدل‌های منتخب در داشبورد بخش NY bed forecasts برای بازپخش تاریخی ۲۰۲۵ قابل استفاده‌اند.
+
 ## آزمون‌ها و CI
 
 ```bash

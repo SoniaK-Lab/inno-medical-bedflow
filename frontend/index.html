@@ -15,7 +15,7 @@ main{min-width:0}.topbar{background:#fff;border-bottom:1px solid var(--line);pad
 <div class="shell">
 <aside class="side"><div class="brand">BEST<span>FLOW</span></div><div class="tagline">HOSPITAL OPERATIONS INTELLIGENCE</div>
 <div class="navlabel">Workspace</div><nav class="nav">
-<a class="active" href="#overview"><span class="ico">◫</span>Overview</a><a href="#emergency"><span class="ico">＋</span>Emergency</a><a href="#patient"><span class="ico">⇄</span>Patient flow</a><a href="#workforce"><span class="ico">♙</span>Workforce</a><a href="#forecasts"><span class="ico">⌁</span>Forecasts</a><a href="#icu"><span class="ico">ICU</span>ICU capacity</a><a href="#realdata"><span class="ico">▥</span>Real-data study</a><a href="#quality"><span class="ico">◈</span>Data & quality</a>
+<a class="active" href="#overview"><span class="ico">◫</span>Overview</a><a href="#emergency"><span class="ico">＋</span>Emergency</a><a href="#patient"><span class="ico">⇄</span>Patient flow</a><a href="#workforce"><span class="ico">♙</span>Workforce</a><a href="#forecasts"><span class="ico">⌁</span>Forecasts</a><a href="#icu"><span class="ico">ICU</span>ICU capacity</a><a href="#nybeds">NY bed forecasts</a><a href="#realdata"><span class="ico">▥</span>Real-data study</a><a href="#quality"><span class="ico">◈</span>Data & quality</a>
 </nav><div class="sidefoot">BESTFLOW • PROTOTYPE<br>Operational analytics only</div></aside>
 <main><header class="topbar"><div><strong>Hospital command centre</strong><div class="crumb">Operations / Overview</div></div><div class="topright"><span class="pill dot" id="apiState">API checking</span><span class="pill" id="demoFlag">Synthetic demo data</span><span class="pill" id="clock">--</span><button class="btn" id="loadDemo">Load demo data</button><button class="btn secondary" id="refresh">Refresh</button></div></header>
 <div class="content">
@@ -51,6 +51,18 @@ main{min-width:0}.topbar{background:#fff;border-bottom:1px solid var(--line);pad
 
 <section class="section" id="icu"><div class="sectionhead"><div><h2>05 / ICU Capacity Intelligence</h2><p>RKI/DIVI Germany-wide adult ICU capacity research baseline; retrospective data through 4 April 2023.</p></div><span class="badge">Real aggregate source data</span></div><div class="grid kpis" id="icuKpis"><div class="card"><div class="empty">Loading ICU research metrics…</div></div></div><div class="grid two" style="margin-top:14px"><div class="card"><div class="cardtitle">Historical 7-day occupied-bed forecast (cutoff 2023-04-04)</div><div id="icuOccupied" class="tablewrap"></div></div><div class="card"><div class="cardtitle">Historical 7-day free-bed forecast (cutoff 2023-04-04)</div><div id="icuFree" class="tablewrap"></div></div></div><div class="notice" id="icuNote" style="margin-top:14px">Retrospective national aggregate baseline; not live hospital capacity or a staffing recommendation.</div></section>
 
+<section class="section" id="nybeds">
+<div class="sectionhead"><div><h2>New York hospital bed forecasts</h2><p>Models selected on 2022 validation data and evaluated on the 2025 archive.</p></div></div>
+<div class="card"><div class="cardtitle">Held-out temporal evaluation (2025)</div><div class="tablewrap" id="nyMetrics">Loading…</div></div>
+<div class="card" style="margin-top:14px"><div class="cardtitle">Historical forecast explorer</div>
+<p class="notice">Archive only. Forecasts are generated using data available at the selected historical date. Do not use for current staffing or patient care.</p>
+<form id="nyForm" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+<label>Facility PFI <input id="nyFacility" value="000583" pattern="[0-9]{6}" required style="width:100px"></label>
+<label>Unit <select id="nyUnit"><option value="icu">ICU</option><option value="acute">Acute care</option></select></label>
+<label>Historical date <input id="nyDate" type="date" min="2025-01-02" max="2025-10-06" value="2025-10-06" required></label>
+<button class="btn" type="submit">Run forecast</button></form>
+<p id="nyStatus" role="status"></p><div id="nyForecast" class="tablewrap"></div></div>
+</section>
 <section class="section" id="realdata"><div class="sectionhead"><div><h2>06 / Real-data occupancy study</h2><p>Retrospective external-data experiment using the University of Utah ADT room-occupancy workbook (2018 study period; dates redacted).</p></div><span class="badge">Real, de-identified source data</span></div>
 <div class="grid kpis">
 <div class="card"><div class="kpi-accent"></div><div class="kpi-label">Observed study days</div><div class="kpi-value">56</div><div class="kpi-foot">StudyDay 1–56; not calendar dates</div></div>
@@ -298,5 +310,36 @@ async function checkApi(){
 $("loadDemo").addEventListener("click",loadAll);$("refresh").addEventListener("click",loadAll);
 $("clock").textContent=new Date().toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
 document.querySelectorAll(".nav a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll(".nav a").forEach(x=>x.classList.remove("active"));a.classList.add("active")}));
+async function nyRequest(path, body){
+ const response=await fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"});
+ const data=await response.json();if(!response.ok)throw Error(data.message||data.error);return data;
+}
+function nyTable(id,headers,rows){
+ const table=document.createElement("table");
+ for(const [index,values] of [headers,...rows].entries()){
+  const tr=table.insertRow();
+  for(const value of values){const cell=document.createElement(index===0?"th":"td");cell.textContent=value;tr.appendChild(cell);}
+ }
+ $(id).replaceChildren(table);
+}
+async function loadNY(){
+ try{
+  const report=await nyRequest("/api/v1/ny-beds/research-metrics");
+  const rows=[];
+  for(const [unit,models] of Object.entries(report.results))
+    for(const [lead,m] of Object.entries(models))rows.push([unit,lead,m.selected,num(m.test.mae),num(m.persistence.mae),m.test_rows]);
+  nyTable("nyMetrics",["Unit","Lead (days)","Selected model","MAE (beds)","Persistence MAE","Scored pairs"],rows);
+ }catch(e){$("nyMetrics").textContent="Metrics unavailable: "+e.message;}
+}
+$("nyForm").addEventListener("submit",async e=>{
+ e.preventDefault();$("nyForecast").replaceChildren();$("nyStatus").textContent="Calculating…";
+ try{
+  const data=await nyRequest("/api/v1/ny-beds/historical-forecast",{facility:$("nyFacility").value,unit:$("nyUnit").value,as_of:$("nyDate").value});
+  $("nyStatus").textContent="As of "+data.as_of+": "+data.observed_occupied+" occupied / "+data.observed_staffed+" staffed beds";
+  nyTable("nyForecast",["Historical target date","Selected model","Forecast occupied beds"],data.forecasts.map(m=>[m.date,m.model,m.predicted===null?"Insufficient history":num(m.predicted)]));
+ }catch(e){$("nyStatus").textContent=e.message;}
+});
+loadNY();
+
 checkApi();loadWorkforceResearch();loadIcuResearch();
 </script></body></html>
