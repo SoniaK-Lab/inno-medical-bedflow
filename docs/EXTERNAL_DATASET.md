@@ -1,4 +1,4 @@
-# External Dataset: University of Utah ADT Room Occupancy
+﻿# External Dataset: University of Utah ADT Room Occupancy
 
 ## Purpose
 
@@ -14,7 +14,7 @@ This document records a candidate external dataset for evaluating the bed-occupa
   - `ADT_UU_redacted.xlsx`
   - `RUBIN-3_readme20240104.txt`
 - Study period listed by the repository: 2018-01-01 through 2018-12-31
-- License displayed on the repository record: Creative Commons Attribution-NonCommercial 3.0 (CC BY-NC 3.0). Review the source record and license terms before reuse or redistribution; provide attribution and do not use commercially under this license.
+- License displayed on the repository record: CC BY-NC (the accompanying README does not specify a version). Review the source record and license terms before reuse or redistribution; provide attribution and do not use commercially under this license.
 
 The repository describes the data as room occupancy/non-occupancy information from University of Utah hospital wards, compiled from multiple sources including study staff and harvested EHR data. Dates were redacted and replaced with study-day indices (1-n), and the data were transformed from long to wide format.
 
@@ -72,3 +72,14 @@ The repository currently documents its experiments as synthetic-data validation 
 - Do not upload sensitive or restricted source data to this repository.
 - Obtain institutional, legal, privacy, and data-owner approvals before using any additional hospital data.
 - Keep synthetic-data results clearly distinguished from external-dataset results.
+
+## Downloaded source files (2026-12-22)
+
+The two files were downloaded from the official The Hive record and placed under `data/external/utah_adt/`:
+
+- `ADT_UU_redacted.xlsx` (60,574 bytes; SHA-256: `BED4F0DF31FB1E3E0A0B7E9F5A5F7FE00E7D6EBA36475CCC064AD5AF644641AA`)
+- `RUBIN-3_readme20240104.txt` (6,152 bytes; SHA-256: `67E0A3933F5E4150FCF1D4C874E008C26A089A0F71DF79D75D2891218C6A3B93`)
+
+Initial workbook inspection shows one sheet (`Sheet1`), 11 columns (`RoomAlias`, `StudyDay`, three start/end time and patient-alias slots), and 1,120 data rows. The workbook is wide-format room occupancy data, not a conventional event-level ADT table with explicit ward and event-type columns. The accompanying README describes a different filename and reports 360 rows for a file named `SensorData_Phase2.csv`; this does not match the downloaded workbook's filename or observed row count. Resolve this source-documentation discrepancy before building the ingestion adapter. Excel time values appear as times anchored to 1899-12-30; treat them as time-of-day values, not real calendar dates. The source README states that study dates were removed and replaced by study-day indices and that patient identifiers are aliases; values with a `PAT-9xx` prefix indicate empty-room/non-occupancy records.
+
+The raw source files are retained unchanged. No transformation, model training, or performance evaluation has been performed on them yet. Do not infer staffed bed capacity, ward grouping, or actual calendar dates from these files.
