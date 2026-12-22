@@ -62,8 +62,28 @@ class BestFlowApiTests(unittest.TestCase):
         for section in ("overview", "emergency", "patient", "workforce", "forecasts", "realdata", "quality"):
             self.assertIn('id="' + section + '"', body)
         self.assertIn("Load demo data", body)
+        self.assertIn("MatchRN real-world workforce research", body)
+        self.assertIn("/api/v1/workforce/research-metrics", body)
         self.assertIn("/api/v1/patient-flow/forecast", body)
         self.assertIn("/api/v1/emergency/summary", body); self.assertIn("Real-data occupancy study", body); self.assertIn("0.925", body); self.assertIn("hive.utah.edu/records/en89r-kqb67", body)
+
+    def test_workforce_research_metrics_endpoint(self):
+        result = self.request("/api/v1/workforce/research-metrics")
+        self.assertEqual(result["status"], "200 OK")
+        self.assertEqual(result["body"]["module"], "workforce_research_baseline")
+        self.assertEqual(result["body"]["rows"], 1962)
+        self.assertEqual(result["body"]["split"]["train_hospitals"], 19)
+        self.assertIn("patient_assignment", result["body"]["metrics"])
+
+    def test_workforce_research_prediction_endpoint(self):
+        features = {"disziplin.di":"medical","C2.1":"day","shiftlength":8.5,"C2.6":1,
+                    "C2.10.a":0,"C2.10.b":0,"C2.10.c":0,"patients":18,"RNs":3,
+                    "other":1,"age":35}
+        result = self.request("/api/v1/workforce/research-predict", "POST",
+                              {"model":"patient_assignment","features":features})
+        self.assertEqual(result["status"], "200 OK")
+        self.assertEqual(result["body"]["result_type"], "predicted")
+        self.assertIsInstance(result["body"]["prediction"], float)
 
     def test_unknown_route(self):
         self.assertEqual(self.request("/missing")["status"], "404 Not Found")

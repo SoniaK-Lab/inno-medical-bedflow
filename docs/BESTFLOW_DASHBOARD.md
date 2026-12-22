@@ -46,3 +46,8 @@ The dashboard has a separate **Real-data occupancy study** section. It reports t
 The dataset is available from [The Hive record](https://hive.utah.edu/records/en89r-kqb67), DOI [10.7278/S50d-6wz0-jk8j](https://doi.org/10.7278/S50d-6wz0-jk8j), under the CC BY-NC terms stated by the source. Full preparation, checksums, evaluation protocol, MAE/RMSE results and limitations are documented in [UTAH_REAL_DATA_EXPERIMENT.md](UTAH_REAL_DATA_EXPERIMENT.md).
 
 This external dataset contains room occupancy intervals only. It has no ward mapping or staffed-bed capacity and does not provide complete patient-level ADT event histories. Therefore the section must not be interpreted as a live census, occupancy percentage, full patient-flow validation, or workforce forecast. The Emergency, Patient Flow and Workforce demo panels remain synthetic and are explicitly labeled as such.
+
+
+## MatchRN Workforce research baseline
+
+A separate panel in Workforce Coverage reads the locally trained MatchRN evaluation summary from GET /api/v1/workforce/research-metrics. The local optional model artifacts also support POST /api/v1/workforce/research-predict for explicitly supplied feature rows. This is separate from synthetic operational demo submissions. Training requires the optional workforce-ml dependencies and a locally downloaded CSV; no raw MatchRN data or trained model artifacts are committed. See MATCHRN_WORKFORCE_EXPERIMENT.md. The survey data are not live rosters and model outputs must not be used for staffing, clinical, or employee-performance decisions.

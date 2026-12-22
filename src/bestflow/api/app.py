@@ -8,6 +8,7 @@ from bestflow.modules.emergency.analytics import EmergencyVisit, analyze_emergen
 from bestflow.modules.patient_flow import MovementEvent, analyze_patient_flow
 from bestflow.modules.workforce import ShiftAssignment, analyze_staffing_coverage
 from bestflow.api.forecasts import patient_forecast, workforce_forecast
+from bestflow.api.workforce_research import workforce_research_metrics, predict_workforce_research
 
 _MAX_BODY_BYTES = 1_000_000
 
@@ -109,6 +110,31 @@ def create_app():
             start_response("200 OK", [("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(body))),
                 ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff")])
             return [body]
+        if path == "/api/v1/workforce/research-predict":
+            if method != "POST":
+                return _json_response(start_response, "405 Method Not Allowed", {"error": "method_not_allowed"})
+            if environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower() != "application/json":
+                return _json_response(start_response, "415 Unsupported Media Type", {"error": "content_type_must_be_application_json"})
+            try:
+                length = int(environ.get("CONTENT_LENGTH", "") or 0)
+                if length <= 0:
+                    raise ValueError("A non-empty JSON request body is required")
+                if length > _MAX_BODY_BYTES:
+                    return _json_response(start_response, "413 Content Too Large", {"error": "request_too_large"})
+                document = json.loads(environ["wsgi.input"].read(length).decode("utf-8"))
+                prediction = predict_workforce_research(document)
+            except RuntimeError as exc:
+                return _json_response(start_response, "503 Service Unavailable", {"error": "model_unavailable", "message": str(exc)})
+            except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+                return _json_response(start_response, "400 Bad Request", {"error": "invalid_request", "message": str(exc)})
+            return _json_response(start_response, "200 OK", prediction)
+        if path == "/api/v1/workforce/research-metrics":
+            if method != "GET":
+                return _json_response(start_response, "405 Method Not Allowed", {"error": "method_not_allowed"})
+            metrics = workforce_research_metrics()
+            if metrics is None:
+                return _json_response(start_response, "503 Service Unavailable", {"error": "research_metrics_not_trained"})
+            return _json_response(start_response, "200 OK", metrics)
         if path == "/health":
             if method != "GET":
                 return _json_response(start_response, "405 Method Not Allowed", {"error": "method_not_allowed"})

@@ -104,3 +104,10 @@ Two forecast endpoints provide hourly operational forecasts: POST /api/v1/patien
 ### Real-data occupancy model experiment
 
 The public University of Utah ADT room-occupancy workbook has now been re-downloaded and checksum-verified against the preserved source. A reproducible training script fits aggregate daily occupancy baselines and writes a local model artifact (the raw data and generated artifact are not committed). Run `python scripts/train_utah_occupancy.py` after preparing the dataset. Results, source attribution, rolling-origin scores and limitations are documented in [the real-data experiment report](docs/UTAH_REAL_DATA_EXPERIMENT.md). This is room-occupancy forecasting only; it does not train full ADT, ED, workforce or staffed-bed-capacity models.
+
+
+### MatchRN real-data Workforce research baseline
+
+The MatchRN nurse survey dataset from 26 Swiss acute-care hospitals (2018) is now reproducibly trained through scripts/train_matchrn_workforce.py. The workflow evaluates two exploratory Random Forest models using a hospital-grouped holdout (19 train hospitals / 7 held-out hospitals): patient assignment (C2.9) and a derived six-dimension NASA-TLX mean. Model artifacts, the downloaded CSV and metrics remain local under data/processed/matchrn/ and are not committed. The API exposes evaluation metrics at GET /api/v1/workforce/research-metrics and local research inference at POST /api/v1/workforce/research-predict. Install optional dependencies with pip install -e ".[workforce-ml]". See docs/MATCHRN_WORKFORCE_EXPERIMENT.md.
+
+This is survey-based retrospective research, not live staffing data. The supplied README and online Zenodo metadata have displayed different license labels; verify the governing terms before reuse. The models are not safe-staffing, rostering, clinical or employee-performance tools.

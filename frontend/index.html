@@ -42,7 +42,7 @@ main{min-width:0}.topbar{background:#fff;border-bottom:1px solid var(--line);pad
 
 <section class="section" id="workforce"><div class="sectionhead"><div><h2>03 / Workforce coverage</h2><p>Time-weighted aggregate shift coverage by role; no employee-level roster or staffing advice.</p></div><span class="status" id="wfStatus">Not loaded</span></div>
 <div class="grid two"><div class="card"><div class="cardtitle">Overall coverage</div><div class="cardhint">Assigned staff-hours compared with required staff-hours</div><div class="kpi-value" id="wfOverall">—</div><div class="splitmetric"><span>Required staff-hours</span><strong id="wfRequired">—</strong></div><div class="splitmetric"><span>Assigned staff-hours</span><strong id="wfAssigned">—</strong></div><div class="splitmetric"><span>Understaffed shifts</span><strong id="wfUnder">—</strong></div><div class="splitmetric"><span>Understaffed role intervals</span><strong id="wfIntervals">—</strong></div></div>
-<div class="card"><div class="cardtitle">Coverage by role</div><div class="cardhint">Role-level percentage, weighted by required staff-hours</div><div id="wfRoles"><div class="empty">Load data to display role coverage.</div></div></div></div></section>
+<div class="card"><div class="cardtitle">Coverage by role</div><div class="cardhint">Role-level percentage, weighted by required staff-hours</div><div id="wfRoles"><div class="empty">Load data to display role coverage.</div></div></div></div><div class="card" style="margin-top:14px"><div class="cardtitle">MatchRN real-world workforce research</div><div class="cardhint">2018 survey study across Swiss acute-care hospitals; separate from synthetic operational demo data.</div><div id="wfResearchState" class="empty">Loading research evaluation…</div><div class="grid two" id="wfResearchMetrics" style="margin-top:10px"></div><p class="sub" id="wfResearchNote">Research baseline only; not a live roster, staffing recommendation or safety threshold.</p><p class="sub"><a href="https://doi.org/10.5281/zenodo.15248072" target="_blank" rel="noopener">Dataset source on Zenodo</a> · <a href="https://github.com/SoniaK-Lab/inno-medical-bedflow/blob/Sonia-Kazemi/docs/MATCHRN_WORKFORCE_EXPERIMENT.md" target="_blank" rel="noopener">Methods and limitations</a></p></div></section>
 
 <section class="section" id="forecasts"><div class="sectionhead"><div><h2>04 / Predictive operations</h2><p>Next 24 hourly buckets, selected baseline and rolling-origin error information.</p></div><span class="status" id="fcStatus">Not loaded</span></div>
 <div class="grid two"><div class="card"><div class="cardtitle">Patient movement forecast</div><div class="cardhint">Total hourly admissions, transfers and discharges</div><div id="pfForecast"><div class="empty">Load demo data to run forecast.</div></div><div id="pfModel" class="legend"></div></div>
@@ -256,6 +256,21 @@ async function loadAll(){
  $("lastRun").textContent="Last calculated: "+new Date().toLocaleString();
  $("loadDemo").disabled=false;$("refresh").disabled=false;
 }
+async function loadWorkforceResearch(){
+ const state=$("wfResearchState"), target=$("wfResearchMetrics");
+ try{
+  const response=await fetch("/api/v1/workforce/research-metrics",{cache:"no-store"});
+  const data=await response.json();
+  if(!response.ok)throw Error(data.error||("HTTP "+response.status));
+  const items=[["Patient assignment","patient_assignment"],["NASA-TLX workload","nasa_tlx_workload"]];
+  target.innerHTML=items.map(([label,key])=>{
+   const m=(data.metrics||{})[key]||{};
+   return '<div class="card"><div class="cardtitle">'+label+'</div><div class="kpi-value">'+num(m.test_mae)+'</div><div class="cardhint">Held-out hospital MAE</div><div class="splitmetric"><span>RMSE</span><strong>'+num(m.test_rmse)+'</strong></div><div class="splitmetric"><span>R²</span><strong>'+num(m.test_r2)+'</strong></div><div class="splitmetric"><span>Mean baseline MAE</span><strong>'+num(m.mean_baseline_mae)+'</strong></div></div>';
+  }).join("");
+  state.textContent=data.rows+" survey records · "+data.hospitals+" hospitals · "+data.split.train_hospitals+" train / "+data.split.test_hospitals+" held-out hospitals";
+  $("wfResearchNote").textContent=(data.interpretation||"Research baseline only.")+" "+(data.license_note||"");
+ }catch(error){state.textContent="Research model not available: "+error.message;target.innerHTML="";}
+}
 async function checkApi(){
  try{const r=await fetch("/health",{cache:"no-store"});const d=await r.json();$("apiState").textContent=r.ok?"API online":"API unavailable"}
  catch(e){$("apiState").textContent="API unavailable"}
@@ -263,5 +278,5 @@ async function checkApi(){
 $("loadDemo").addEventListener("click",loadAll);$("refresh").addEventListener("click",loadAll);
 $("clock").textContent=new Date().toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
 document.querySelectorAll(".nav a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll(".nav a").forEach(x=>x.classList.remove("active"));a.classList.add("active")}));
-checkApi();
+checkApi();loadWorkforceResearch();
 </script></body></html>
