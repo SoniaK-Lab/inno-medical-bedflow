@@ -52,6 +52,8 @@ class TestUtahIngestion(unittest.TestCase):
         intervals = [
             {"study_day": 1, "room_alias": "R1", "duration_minutes": 120,
              "start_minute": 60, "end_minute": 180},
+            {"study_day": 1, "room_alias": "R1", "duration_minutes": 60,
+             "start_minute": 90, "end_minute": 150},
             {"study_day": 1, "room_alias": "R2", "duration_minutes": 60,
              "start_minute": 120, "end_minute": 180},
             {"study_day": 1, "room_alias": "R1", "duration_minutes": 60,
