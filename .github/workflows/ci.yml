@@ -16,3 +16,11 @@ jobs:
           test -s /tmp/utah_adt_ci/room_intervals.csv
           test -s /tmp/utah_adt_ci/ingestion_report.json
           test -s /tmp/utah_adt_ci/daily_occupancy_metrics.csv
+      - name: Verify Utah model output under a custom artifact root
+        env:
+          BESTFLOW_ARTIFACT_ROOT: ${{ runner.temp }}/bestflow
+          PYTHONPATH: src
+        run: |
+          python -m inno_medical_bedflow prepare-utah
+          python scripts/train_utah_occupancy.py
+          test -s "$BESTFLOW_ARTIFACT_ROOT/utah_adt/trained_model.json"

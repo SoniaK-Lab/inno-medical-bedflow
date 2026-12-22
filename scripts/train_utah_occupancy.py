@@ -1,4 +1,5 @@
 """Fit leakage-safe daily room-occupancy baselines on the public Utah ADT dataset."""
+from bestflow.artifacts import artifact_root
 import argparse
 import json
 import os
@@ -71,8 +72,8 @@ def train(input_path, output_path, horizon=7, initial_train=28, step=7):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", default="data/processed/utah_adt/daily_occupancy_metrics.csv")
-    parser.add_argument("--out", default="data/processed/utah_adt/trained_model.json")
+    parser.add_argument("--input", default=str(artifact_root() / "utah_adt/daily_occupancy_metrics.csv"))
+    parser.add_argument("--out", default=str(artifact_root() / "utah_adt/trained_model.json"))
     parser.add_argument("--horizon", type=int, default=7)
     parser.add_argument("--initial-train", type=int, default=28)
     parser.add_argument("--step", type=int, default=7)

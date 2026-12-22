@@ -17,6 +17,12 @@ class ForecastApiTests(unittest.TestCase):
         captured["body"] = json.loads(b"".join(self.app(env,start)))
         return captured
 
+    def test_non_finite_request_is_rejected(self):
+        for number in (float("nan"), float("inf"), float("-inf")):
+            response = self.request("/api/v1/patient-flow/forecast", {"history": [number]})
+            self.assertEqual(response["status"], "400 Bad Request")
+            self.assertIn("finite", response["body"]["message"])
+
     def test_patient_forecast_endpoint(self):
         start = datetime(2026,12,1,tzinfo=timezone.utc)
         history = [{"timestamp":(start+timedelta(hours=i)).isoformat(),"event_type":"admission","count":i%24+2} for i in range(72)]

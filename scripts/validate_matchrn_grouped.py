@@ -1,4 +1,5 @@
 """Repeated grouped holdout validation for MatchRN workforce research models."""
+from bestflow.artifacts import artifact_root
 import argparse, json
 from pathlib import Path
 import numpy as np
@@ -10,7 +11,7 @@ from train_matchrn_workforce import FEATURES, NASA, build_model
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--csv",required=True,type=Path)
-    p.add_argument("--out",type=Path,default=Path("data/processed/matchrn/repeated_validation.json"))
+    p.add_argument("--out",type=Path,default=artifact_root() / "matchrn/repeated_validation.json")
     p.add_argument("--repeats",type=int,default=10)
     p.add_argument("--test-size",type=float,default=.2)
     a=p.parse_args()

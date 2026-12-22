@@ -22,6 +22,8 @@ def forecast_workforce_demand(history, *, as_of: datetime, horizon_hours=24):
             raise ValueError("History timestamps must be timezone-aware and not future-dated")
         if any(b-a != timedelta(hours=1) for a,b in zip(stamps, stamps[1:])):
             raise ValueError(f"{role} history must contain consecutive hourly buckets")
+        if as_of - stamps[-1] >= timedelta(hours=1):
+            raise ValueError("Latest hourly observation must be less than one hour before as_of")
         bounds = (stamps[0], stamps[-1])
         if window is not None and bounds != window:
             raise ValueError("All roles must cover the same hourly window")
@@ -37,4 +39,4 @@ def forecast_workforce_demand(history, *, as_of: datetime, horizon_hours=24):
         "Empirical one-step error bands are not calibrated multi-step prediction intervals.",
         "Requires complete consecutive hourly history; monitor error and recalibrate with governance.")
     return ModuleResult.create(module="workforce_demand_forecast", payload=payload,
-        result_type="predicted", data_as_of=as_of.isoformat(), data_quality=ModuleStatus.OK, limitations=limits)
+        result_type="predicted", data_as_of=window[1].isoformat(), data_quality=ModuleStatus.OK, limitations=limits)

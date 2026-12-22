@@ -19,3 +19,24 @@ Body contains as_of, horizon_hours, and history. Each row contains timestamp, ro
 
 ## Validation and limitations
 The API rejects missing/gapped hours, naive/future timestamps, invalid event types, short histories and unsupported horizons. Rolling-origin evaluation is more informative than a single holdout, but does not prove generalization. Monitor errors and drift, compare against local operational baselines and validate across seasonal cycles before operational reliance. Patient Flow forecasts operational event volumes only. Workforce forecasts aggregate demand only: they do not assign people, optimize rosters, or establish safe staffing. These are prototypes requiring local data validation, governance and human review.
+
+## Forecast cutoffs and local research artifacts
+
+The final hourly observation must be at or before as_of and less than one hour old.
+The first prediction is one hour after that observation. data_as_of records
+the actual observation time. Stale or incomplete histories and non-finite
+numbers produce HTTP 400. A ward census forecast requires a completed stay.
+Without a historical threshold, discharge screening returns an empty list.
+
+Install the package or set PYTHONPATH=src before running training scripts.
+BESTFLOW_ARTIFACT_ROOT overrides the default data/processed directory for
+training, validation and API reads. Use only a trusted local directory.
+Explicit script input/output flags take precedence. Keep the matchrn,
+rki_icu and utah_adt subdirectories under this root.
+
+Default tests use temporary synthetic fixtures for research API contracts.
+For the original snapshot checks, install the workforce-ml extra, prepare
+the documented MatchRN models, metrics and repeated validation report plus
+the RKI model, then run:
+
+    BESTFLOW_RUN_RESEARCH=1 PYTHONPATH=src python -m unittest discover -s tests -v

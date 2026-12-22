@@ -1,5 +1,6 @@
 """Small WSGI API for BestFlow's versioned module contracts."""
 import json
+from math import isfinite
 from pathlib import Path
 from datetime import datetime
 from typing import Any, Callable
@@ -12,6 +13,13 @@ from bestflow.api.workforce_research import workforce_research_metrics, predict_
 from bestflow.api.icu_capacity import icu_capacity_metrics
 
 _MAX_BODY_BYTES = 1_000_000
+
+
+def _finite_number(token):
+    number = float(token)
+    if not isfinite(number):
+        raise ValueError("JSON numbers must be finite")
+    return number
 
 
 def _json_response(start_response: Callable[..., Any], status: str, payload: dict[str, Any]):
@@ -122,7 +130,8 @@ def create_app():
                     raise ValueError("A non-empty JSON request body is required")
                 if length > _MAX_BODY_BYTES:
                     return _json_response(start_response, "413 Content Too Large", {"error": "request_too_large"})
-                document = json.loads(environ["wsgi.input"].read(length).decode("utf-8"))
+                document = json.loads(environ["wsgi.input"].read(length).decode("utf-8"),
+                                  parse_constant=_finite_number, parse_float=_finite_number)
                 prediction = predict_workforce_research(document)
             except RuntimeError as exc:
                 return _json_response(start_response, "503 Service Unavailable", {"error": "model_unavailable", "message": str(exc)})
@@ -170,7 +179,8 @@ def create_app():
                 raise ValueError("A non-empty JSON request body is required")
             if length > _MAX_BODY_BYTES:
                 return _json_response(start_response, "413 Content Too Large", {"error": "request_too_large"})
-            document = json.loads(environ["wsgi.input"].read(length).decode("utf-8"))
+            document = json.loads(environ["wsgi.input"].read(length).decode("utf-8"),
+                                  parse_constant=_finite_number, parse_float=_finite_number)
             result = handler(document)
         except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as exc:
             return _json_response(start_response, "400 Bad Request", {"error": "invalid_request", "message": str(exc)})

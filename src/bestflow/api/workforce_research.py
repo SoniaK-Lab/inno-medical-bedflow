@@ -1,12 +1,13 @@
 """Local MatchRN workforce research metrics and inference adapters."""
 import json
-from pathlib import Path
+from math import isfinite
+from bestflow.artifacts import artifact_root
 
 FEATURES=["disziplin.di","C2.1","shiftlength","C2.6","C2.10.a","C2.10.b","C2.10.c","patients","RNs","other","age"]
 CAT=["disziplin.di","C2.1"]
 
 def _artifact_dir():
-    return Path(__file__).resolve().parents[3]/"data"/"processed"/"matchrn"
+    return artifact_root() / "matchrn"
 
 def workforce_research_metrics():
     try: m=json.loads((_artifact_dir()/"metrics.json").read_text(encoding="utf-8"))
@@ -36,17 +37,29 @@ def predict_workforce_research(document):
         if value is None: continue
         if key in CAT:
             if not isinstance(value,str): raise ValueError(f"{key} must be text or null")
-        elif isinstance(value,bool) or not isinstance(value,(int,float)):
+        elif isinstance(value,bool) or not isinstance(value,(int,float)) or abs(value) > 1e308 or not isfinite(value):
             raise ValueError(f"{key} must be numeric or null")
+    path = _artifact_dir() / artifacts[model_name]
+    if not path.is_file():
+        raise RuntimeError("MatchRN model artifacts are not installed; train the dataset first")
+    prediction = _predict(path, values)
+    if not isfinite(prediction):
+        raise RuntimeError("Research model returned a non-finite result")
+    return {"module":"workforce_research_baseline","result_type":"predicted",
+      "data_quality":"partial","model":model_name,"prediction":round(prediction,3),
+      "limitations":LIMITATIONS}
+
+
+def _predict(path, values):
     try:
         import joblib
         import pandas as pd
-        estimator=joblib.load(_artifact_dir()/artifacts[model_name])
+        estimator=joblib.load(path)
     except (ImportError,OSError,ValueError) as exc:
         raise RuntimeError("MatchRN model artifacts are not installed; train the dataset first") from exc
-    prediction=float(estimator.predict(pd.DataFrame([values],columns=FEATURES))[0])
-    return {"module":"workforce_research_baseline","result_type":"predicted",
-      "data_quality":"partial","model":model_name,"prediction":round(prediction,3),
-      "limitations":["Research prediction from a survey-trained model; not a live staffing estimate.",
+    return float(estimator.predict(pd.DataFrame([values], columns=FEATURES))[0])
+
+
+LIMITATIONS = ["Research prediction from a survey-trained model; not a live staffing estimate.",
         "Do not use for rostering, safe-staffing decisions, clinical decisions or individual performance assessment.",
-        "Input must not contain names, employee IDs or other direct identifiers."]}
+        "Input must not contain names, employee IDs or other direct identifiers."]

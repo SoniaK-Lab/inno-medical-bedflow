@@ -1,10 +1,10 @@
 """Read-only API adapter for the trained RKI/DIVI ICU capacity research artifact."""
 import json
-from pathlib import Path
+from bestflow.artifacts import artifact_root
 
 
 def icu_capacity_metrics():
-    artifact_path = Path(__file__).resolve().parents[3] / "data" / "processed" / "rki_icu" / "trained_model.json"
+    artifact_path = artifact_root() / "rki_icu" / "trained_model.json"
     try:
         artifact = json.loads(artifact_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):

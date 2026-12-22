@@ -1,5 +1,5 @@
 """Dependency-free hourly forecasting with rolling-origin evaluation."""
-from math import ceil
+from math import ceil, isfinite
 from statistics import mean
 
 
@@ -28,8 +28,8 @@ def forecast_hourly_series(values, *, horizon=24):
     series = list(values)
     if len(series) < 49:
         raise ValueError("At least 49 consecutive hourly observations are required")
-    if any(type(v) not in (int, float) or v < 0 for v in series):
-        raise ValueError("Hourly observations must be non-negative numbers")
+    if any(type(v) not in (int, float) or v < 0 or v > 1e308 or not isfinite(v) for v in series):
+        raise ValueError("Hourly observations must be finite non-negative numbers up to 1e308")
     if type(horizon) is not int or not 1 <= horizon <= 168:
         raise ValueError("horizon must be an integer between 1 and 168")
 

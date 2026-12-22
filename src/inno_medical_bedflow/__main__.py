@@ -1,4 +1,5 @@
 """Command line: synthetic validation, Utah ingestion, and room-occupancy baselines."""
+from bestflow.artifacts import artifact_root
 import argparse, csv, json, os, sys
 from . import baseline, core, utah, sensitivity
 
@@ -55,16 +56,16 @@ def main(argv=None):
     v = sub.add_parser("validate"); v.add_argument("--seed", type=int, default=0); v.add_argument("--no-write", action="store_true")
     u = sub.add_parser("prepare-utah", help="extract documented room-occupancy intervals from the Utah workbook")
     u.add_argument("--input", default="data/external/utah_adt/ADT_UU_redacted.xlsx")
-    u.add_argument("--out", default="data/processed/utah_adt")
+    u.add_argument("--out", default=str(artifact_root() / "utah_adt"))
     b = sub.add_parser("backtest-utah", help="evaluate simple chronological baselines on prepared Utah daily metrics")
-    b.add_argument("--input", default="data/processed/utah_adt/daily_occupancy_metrics.csv")
-    b.add_argument("--out", default="data/processed/utah_adt")
+    b.add_argument("--input", default=str(artifact_root() / "utah_adt/daily_occupancy_metrics.csv"))
+    b.add_argument("--out", default=str(artifact_root() / "utah_adt"))
     b.add_argument("--initial-train", type=int, default=28)
     b.add_argument("--horizon", type=int, default=7)
     b.add_argument("--step", type=int, default=7)
     s = sub.add_parser("sensitivity-utah", help="compare forecast metrics across training windows and horizons")
-    s.add_argument("--input", default="data/processed/utah_adt/daily_occupancy_metrics.csv")
-    s.add_argument("--out", default="data/processed/utah_adt")
+    s.add_argument("--input", default=str(artifact_root() / "utah_adt/daily_occupancy_metrics.csv"))
+    s.add_argument("--out", default=str(artifact_root() / "utah_adt"))
     d = sub.add_parser("demo"); d.add_argument("--seed", type=int, default=0)
     a = p.parse_args(argv)
     if a.cmd == "generate":

@@ -1,3 +1,7 @@
+import os
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
 import io
 import json
 import unittest
@@ -68,6 +72,7 @@ class BestFlowApiTests(unittest.TestCase):
         self.assertIn("/api/v1/icu-capacity/research-metrics", body)
         self.assertIn("/api/v1/emergency/summary", body); self.assertIn("Real-data occupancy study", body); self.assertIn("0.925", body); self.assertIn("hive.utah.edu/records/en89r-kqb67", body)
 
+    @unittest.skipUnless(os.getenv("BESTFLOW_RUN_RESEARCH") == "1", "requires local research artifacts")
     def test_icu_capacity_research_metrics_endpoint(self):
         result = self.request("/api/v1/icu-capacity/research-metrics")
         self.assertEqual(result["status"], "200 OK")
@@ -79,6 +84,7 @@ class BestFlowApiTests(unittest.TestCase):
         self.assertEqual(body["models"]["occupied_adult_icu_beds"]["strategy"], "seasonal_naive_7")
         self.assertAlmostEqual(body["models"]["occupied_adult_icu_beds"]["validation_mae"], 158.708995, places=5)
 
+    @unittest.skipUnless(os.getenv("BESTFLOW_RUN_RESEARCH") == "1", "requires local research artifacts")
     def test_workforce_research_metrics_endpoint(self):
         result = self.request("/api/v1/workforce/research-metrics")
         self.assertEqual(result["status"], "200 OK")
@@ -91,6 +97,7 @@ class BestFlowApiTests(unittest.TestCase):
         self.assertEqual(validation["results"]["nasa_tlx_workload"]["folds_completed"], 10)
         self.assertAlmostEqual(validation["results"]["patient_assignment"]["summary"]["mae"]["mean"], 1.4266314132, places=6)
 
+    @unittest.skipUnless(os.getenv("BESTFLOW_RUN_RESEARCH") == "1", "requires local research artifacts")
     def test_workforce_research_prediction_endpoint(self):
         features = {"disziplin.di":"medical","C2.1":"day","shiftlength":8.5,"C2.6":1,
                     "C2.10.a":0,"C2.10.b":0,"C2.10.c":0,"patients":18,"RNs":3,
@@ -100,6 +107,44 @@ class BestFlowApiTests(unittest.TestCase):
         self.assertEqual(result["status"], "200 OK")
         self.assertEqual(result["body"]["result_type"], "predicted")
         self.assertIsInstance(result["body"]["prediction"], float)
+
+    def test_research_without_artifacts(self):
+        with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, BESTFLOW_ARTIFACT_ROOT=root):
+            for module in ("icu-capacity", "workforce"):
+                response = self.request(f"/api/v1/{module}/research-metrics")
+                self.assertEqual(response["status"], "503 Service Unavailable")
+            response = self.research_prediction()
+            self.assertEqual(response["status"], "503 Service Unavailable")
+            self.assertEqual(response["body"]["error"], "model_unavailable")
+
+    def research_prediction(self):
+        from bestflow.api.workforce_research import FEATURES
+        return self.request("/api/v1/workforce/research-predict", "POST", {
+            "model": "patient_assignment", "features": dict.fromkeys(FEATURES)
+        })
+
+    def test_research_with_synthetic_artifacts(self):
+        with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, BESTFLOW_ARTIFACT_ROOT=root):
+            icu = Path(root) / "rki_icu"
+            icu.mkdir()
+            (icu / "trained_model.json").write_text(json.dumps({
+                "artifact_type": "bestflow_rki_icu_capacity_baseline",
+                "training": {"daily_observations": 12}
+            }))
+            result = self.request("/api/v1/icu-capacity/research-metrics")
+            self.assertEqual(result["status"], "200 OK")
+            self.assertEqual(result["body"]["training"]["daily_observations"], 12)
+            workforce = Path(root) / "matchrn"
+            workforce.mkdir()
+            (workforce / "metrics.json").write_text(json.dumps({"rows": 15}))
+            result = self.request("/api/v1/workforce/research-metrics")
+            self.assertEqual(result["status"], "200 OK")
+            self.assertEqual(result["body"]["rows"], 15)
+            (workforce / "matchrn_patient_assignment.joblib").touch()
+            with patch("bestflow.api.workforce_research._predict", return_value=2.3456):
+                result = self.research_prediction()
+                self.assertEqual(result["status"], "200 OK")
+                self.assertEqual(result["body"]["prediction"], 2.346)
 
     def test_unknown_route(self):
         self.assertEqual(self.request("/missing")["status"], "404 Not Found")

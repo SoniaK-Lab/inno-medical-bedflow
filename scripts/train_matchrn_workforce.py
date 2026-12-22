@@ -1,4 +1,5 @@
 """Train MatchRN workforce research baselines; raw data and artifacts stay local."""
+from bestflow.artifacts import artifact_root
 import argparse, json
 from pathlib import Path
 import joblib
@@ -26,7 +27,7 @@ def build_model(seed):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--csv",required=True,type=Path)
-    p.add_argument("--out",type=Path,default=Path("data/processed/matchrn"))
+    p.add_argument("--out",type=Path,default=artifact_root() / "matchrn")
     a=p.parse_args()
     df=pd.read_csv(a.csv)
     required=set(FEATURES+NASA+["C2.9","HospID","ID"])
