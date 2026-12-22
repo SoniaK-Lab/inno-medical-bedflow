@@ -21,7 +21,8 @@ PYTHONPATH=src python -m inno_medical_bedflow prepare-utah \
 
 Outputs:
 - `room_intervals.csv`: one row per valid, non-empty room occupancy interval.
-- `ingestion_report.json`: source sheet, observed headers, row counts, distinct room/day counts, skipped empty-room slots, and invalid interval details.
+- `daily_occupancy_metrics.csv`: per-study-day occupied room-hours (overlapping intervals within a room are unioned), rooms with any occupancy, mean concurrent occupied rooms, and peak concurrent occupied rooms.
+- `ingestion_report.json`: source sheet, observed headers, row counts, distinct room/day counts, skipped empty-room slots, invalid interval details, and daily metric count.
 
 ## Interpretation and safeguards
 
