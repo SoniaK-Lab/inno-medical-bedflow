@@ -1,6 +1,6 @@
-"""Command line: generate synthetic data, validate (TRL 4 criteria), run a demo."""
+"""Command line: synthetic validation, demo, and conservative Utah ingestion."""
 import argparse, csv, json, os, sys
-from . import core
+from . import core, utah
 
 
 def write_tables(tables, out):
@@ -53,6 +53,9 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("generate"); g.add_argument("--out", default="data/sample"); g.add_argument("--seed", type=int, default=0)
     v = sub.add_parser("validate"); v.add_argument("--seed", type=int, default=0); v.add_argument("--no-write", action="store_true")
+    u = sub.add_parser("prepare-utah", help="extract documented room-occupancy intervals from the Utah workbook")
+    u.add_argument("--input", default="data/external/utah_adt/ADT_UU_redacted.xlsx")
+    u.add_argument("--out", default="data/processed/utah_adt")
     d = sub.add_parser("demo"); d.add_argument("--seed", type=int, default=0)
     a = p.parse_args(argv)
     if a.cmd == "generate":
@@ -61,9 +64,15 @@ def main(argv=None):
         rep = validate(a.seed)
         if not a.no_write:
             os.makedirs("docs", exist_ok=True)
-            json.dump(rep, open("docs/validation_report.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
-            open("docs/VALIDATION.md", "w", encoding="utf-8").write(to_markdown(rep))
+            with open("docs/validation_report.json", "w", encoding="utf-8") as stream:
+                json.dump(rep, stream, indent=2, ensure_ascii=False)
+            with open("docs/VALIDATION.md", "w", encoding="utf-8") as stream:
+                stream.write(to_markdown(rep))
         print(to_markdown(rep)); return 0 if rep["all_pass"] else 1
+    elif a.cmd == "prepare-utah":
+        report = utah.prepare(a.input, a.out)
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 1 if report["invalid_intervals"] else 0
     else:
         print(core.demo(a.seed))
     return 0
