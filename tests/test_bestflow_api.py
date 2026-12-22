@@ -59,11 +59,11 @@ class BestFlowApiTests(unittest.TestCase):
         self.assertEqual(captured["status"], "200 OK")
         self.assertEqual(captured["headers"]["Content-Type"], "text/html; charset=utf-8")
         self.assertIn("Hospital operations overview", body)
-        for section in ("overview", "emergency", "patient", "workforce", "forecasts", "quality"):
+        for section in ("overview", "emergency", "patient", "workforce", "forecasts", "realdata", "quality"):
             self.assertIn('id="' + section + '"', body)
         self.assertIn("Load demo data", body)
         self.assertIn("/api/v1/patient-flow/forecast", body)
-        self.assertIn("/api/v1/emergency/summary", body)
+        self.assertIn("/api/v1/emergency/summary", body); self.assertIn("Real-data occupancy study", body); self.assertIn("0.925", body); self.assertIn("hive.utah.edu/records/en89r-kqb67", body)
 
     def test_unknown_route(self):
         self.assertEqual(self.request("/missing")["status"], "404 Not Found")
