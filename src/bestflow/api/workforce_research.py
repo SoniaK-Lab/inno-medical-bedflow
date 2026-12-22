@@ -11,11 +11,15 @@ def _artifact_dir():
 def workforce_research_metrics():
     try: m=json.loads((_artifact_dir()/"metrics.json").read_text(encoding="utf-8"))
     except (OSError,json.JSONDecodeError): return None
+    try:
+        validation=json.loads((_artifact_dir()/"repeated_validation.json").read_text(encoding="utf-8"))
+    except (OSError,json.JSONDecodeError):
+        validation=None
     return {"module":"workforce_research_baseline","result_type":"observed",
       "data_quality":"partial","data_as_of":"2018","source":m.get("source"),
       "rows":m.get("rows"),"hospitals":m.get("hospitals"),"units":m.get("units"),
-      "split":m.get("split"),"metrics":m.get("metrics"),"model":m.get("model"),
-      "limitations":m.get("limitations",[]),"license_note":m.get("license_note"),
+      "split":m.get("split"),"metrics":m.get("metrics"),"repeated_group_validation":validation,
+      "model":m.get("model"),"limitations":m.get("limitations",[]),"license_note":m.get("license_note"),
       "interpretation":"Retrospective survey research baseline; not operational staffing guidance."}
 
 def predict_workforce_research(document):

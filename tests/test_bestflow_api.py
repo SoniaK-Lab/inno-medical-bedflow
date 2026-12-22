@@ -74,6 +74,10 @@ class BestFlowApiTests(unittest.TestCase):
         self.assertEqual(result["body"]["rows"], 1962)
         self.assertEqual(result["body"]["split"]["train_hospitals"], 19)
         self.assertIn("patient_assignment", result["body"]["metrics"])
+        validation = result["body"]["repeated_group_validation"]
+        self.assertEqual(validation["results"]["patient_assignment"]["folds_completed"], 10)
+        self.assertEqual(validation["results"]["nasa_tlx_workload"]["folds_completed"], 10)
+        self.assertAlmostEqual(validation["results"]["patient_assignment"]["summary"]["mae"]["mean"], 1.4266314132, places=6)
 
     def test_workforce_research_prediction_endpoint(self):
         features = {"disziplin.di":"medical","C2.1":"day","shiftlength":8.5,"C2.6":1,

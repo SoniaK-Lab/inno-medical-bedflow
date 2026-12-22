@@ -267,7 +267,10 @@ async function loadWorkforceResearch(){
    const m=(data.metrics||{})[key]||{};
    return '<div class="card"><div class="cardtitle">'+label+'</div><div class="kpi-value">'+num(m.test_mae)+'</div><div class="cardhint">Held-out hospital MAE</div><div class="splitmetric"><span>RMSE</span><strong>'+num(m.test_rmse)+'</strong></div><div class="splitmetric"><span>R²</span><strong>'+num(m.test_r2)+'</strong></div><div class="splitmetric"><span>Mean baseline MAE</span><strong>'+num(m.mean_baseline_mae)+'</strong></div></div>';
   }).join("");
-  state.textContent=data.rows+" survey records · "+data.hospitals+" hospitals · "+data.split.train_hospitals+" train / "+data.split.test_hospitals+" held-out hospitals";
+  const cv=data.repeated_group_validation;
+  const cvLabels=[["patient_assignment","Patient assignment"],["nasa_tlx_workload","NASA-TLX workload"]];
+  const cvText=cv?cvLabels.map(([key,label])=>{const x=cv.results[key].summary;return label+": MAE "+num(x.mae.mean)+" ± "+num(x.mae.std)+", R² "+num(x.r2.mean)+" ± "+num(x.r2.std)+" ("+cv.results[key].folds_completed+" held-out-hospital splits)";}).join(" · "):"Repeated grouped validation not available";
+  state.textContent=data.rows+" survey records · "+data.hospitals+" hospitals · "+data.split.train_hospitals+" train / "+data.split.test_hospitals+" held-out hospitals · "+cvText;
   $("wfResearchNote").textContent=(data.interpretation||"Research baseline only.")+" "+(data.license_note||"");
  }catch(error){state.textContent="Research model not available: "+error.message;target.innerHTML="";}
 }

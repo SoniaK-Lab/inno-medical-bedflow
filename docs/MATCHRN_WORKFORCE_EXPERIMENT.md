@@ -23,3 +23,14 @@ The script writes two local Joblib models and metrics.json. The API exposes only
 
 ## Interpretation and limitations
 These are retrospective research baselines, not staffing recommendations. The survey design does not support safe staffing thresholds, shift assignment, or clinical decisions. One internal grouped holdout is not external validation. Hospital/unit IDs are anonymized and dates shifted. Do not infer real dates or hospital identities.
+
+## Repeated grouped validation
+
+A second evaluation runs 10 repeated 80/20 GroupShuffleSplit holdouts, grouping by anonymized HospID. Each fold holds out complete hospitals; hospitals may recur across different folds, so fold scores are descriptive and not independent observations. Results are saved locally to data/processed/matchrn/repeated_validation.json and served as repeated_group_validation by the research metrics endpoint.
+
+| Target | Mean MAE (SD) | Mean RMSE (SD) | Mean R² (SD) | Mean-baseline MAE |
+|---|---:|---:|---:|---:|
+| Patient assignment | 1.427 (0.106) | 2.145 (0.165) | 0.672 (0.053) | 2.692 |
+| NASA-TLX workload | 2.061 (0.054) | 2.582 (0.069) | 0.177 (0.048) | 2.309 |
+
+The patient-assignment model shows a consistent improvement over the mean baseline in these splits. NASA-TLX workload performance is materially weaker (low R²), so it should be treated as an exploratory association model, not a dependable individual workload estimator. This validation is still internal to one historical dataset and does not establish prospective or external validity.
