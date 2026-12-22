@@ -2,6 +2,7 @@
 
 | محل | کاربرد | ثبت در Git |
 |---|---|---|
+| [external/ny_herds](external/ny_herds/) | ظرفیت و اشغال بیمارستان‌های نیویورک در ۲۰۲۲ و ۲۰۲۵ | بله |
 | [sample](sample/) | نمونه‌های مصنوعی اقامت و بخش | بله |
 | [external/utah_adt](external/utah_adt/) | فایل اصلی و مستندات اشغال اتاق Utah | بله |
 | [external/rki_icu](external/rki_icu/) | بستهٔ نسخه‌دار ICU، مجوز و مدل تاریخی | بله |
