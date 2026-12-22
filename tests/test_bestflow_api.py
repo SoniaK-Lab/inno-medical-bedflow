@@ -58,7 +58,11 @@ class BestFlowApiTests(unittest.TestCase):
         body = b"".join(self.app(environ, start_response)).decode("utf-8")
         self.assertEqual(captured["status"], "200 OK")
         self.assertEqual(captured["headers"]["Content-Type"], "text/html; charset=utf-8")
-        self.assertIn("Emergency operations overview", body)
+        self.assertIn("Hospital operations overview", body)
+        for section in ("overview", "emergency", "patient", "workforce", "forecasts", "quality"):
+            self.assertIn('id="' + section + '"', body)
+        self.assertIn("Load demo data", body)
+        self.assertIn("/api/v1/patient-flow/forecast", body)
         self.assertIn("/api/v1/emergency/summary", body)
 
     def test_unknown_route(self):

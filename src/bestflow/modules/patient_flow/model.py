@@ -34,6 +34,6 @@ def forecast_patient_flow(history, *, as_of: datetime, horizon_hours=24):
     limits = ("Operational event-volume forecast only; no clinical prediction or patient-level recommendation.",
         "Requires complete consecutive hourly counts for each event type.",
         "Empirical one-step error bands are not calibrated multi-step prediction intervals.",
-        "Selection compares simple baselines on one chronological holdout; monitor drift.")
+        "Selection compares simple baselines using rolling-origin validation; monitor drift.")
     return ModuleResult.create(module="patient_flow_forecast", payload=payload,
         result_type="predicted", data_as_of=as_of.isoformat(), data_quality=ModuleStatus.OK, limitations=limits)

@@ -87,9 +87,9 @@ A dependency-free WSGI API now exposes health, module discovery, and descriptive
 
 An optional PostgreSQL adapter and initial aggregate-results migration are available. See [PostgreSQL setup and deployment limits](docs/BESTFLOW_POSTGRES.md). No live database is provisioned or connected by this repository change.
 
-### BestFlow emergency dashboard
+### BestFlow operations dashboard
 
-A lightweight same-origin dashboard is served at `/dashboard` by the local API. It supports a synthetic example and descriptive emergency-flow metrics. See [dashboard setup and safety limits](docs/BESTFLOW_DASHBOARD.md).
+A responsive same-origin operations dashboard is served at /dashboard. It includes executive overview, Emergency Flow, Patient Flow, Workforce Coverage, 24-hour forecasts and data-quality/provenance sections. The **Load demo data** action submits clearly labelled synthetic examples to all five module endpoints. See [dashboard sections, local setup and safety limits](docs/BESTFLOW_DASHBOARD.md).
 
 
 ### BestFlow operations modules
@@ -98,4 +98,4 @@ The API now exposes three prototype analytics modules: Emergency Flow (`POST /ap
 
 ### BestFlow forecasting models
 
-Two forecast endpoints now provide hourly operational point forecasts: POST /api/v1/patient-flow/forecast and POST /api/v1/workforce/forecast. The shared engine selects between a 24-hour seasonal-naive baseline and a trailing 24-hour mean using chronological holdout MAE. It requires at least 48 consecutive hourly observations and supports horizons up to 168 hours. See [forecast model design, input contracts and limitations](docs/BESTFLOW_FORECASTING_MODELS.md). Forecasts are prototypes, not clinical predictions or safe-staffing recommendations.
+Two forecast endpoints provide hourly operational forecasts: POST /api/v1/patient-flow/forecast and POST /api/v1/workforce/forecast. The shared engine evaluates 24-hour seasonal-naive, trailing 24-hour moving-average and (with at least 336 observations) 168-hour seasonal-naive baselines using rolling-origin validation. It returns point forecasts and a nominal 90% empirical one-step error band for horizons up to 168 hours. See [forecast model design, input contracts and limitations](docs/BESTFLOW_FORECASTING_MODELS.md). Forecasts are prototypes, not calibrated multi-step intervals, clinical predictions or safe-staffing recommendations.
