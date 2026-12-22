@@ -59,3 +59,12 @@ This catalogue defines the intended product scope. A listed module is a planned 
 - User-facing outputs distinguish observed, predicted, and scenario data.
 - Limitations, failure modes, and validation status documented.
 - No production or clinical claims without evidence from the intended environment.
+
+
+## Implemented prototype modules (December 2026)
+
+- `emergency_flow`: emergency arrival, assessment-wait and completed length-of-stay summaries. API: `POST /api/v1/emergency/summary`.
+- `patient_flow`: descriptive admission, transfer and discharge event summaries. API: `POST /api/v1/patient-flow/summary`.
+- `workforce_coverage`: role-level shift coverage from aggregate required/assigned headcounts. API: `POST /api/v1/workforce/coverage`.
+
+These are prototype analytics modules using supplied event/aggregate inputs. They do not connect to hospital source systems, infer live bed census, validate safe staffing, or make clinical decisions. See `docs/BESTFLOW_PATIENT_FLOW.md` and `docs/BESTFLOW_WORKFORCE.md`.

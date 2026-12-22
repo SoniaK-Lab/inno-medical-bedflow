@@ -90,3 +90,8 @@ An optional PostgreSQL adapter and initial aggregate-results migration are avail
 ### BestFlow emergency dashboard
 
 A lightweight same-origin dashboard is served at `/dashboard` by the local API. It supports a synthetic example and descriptive emergency-flow metrics. See [dashboard setup and safety limits](docs/BESTFLOW_DASHBOARD.md).
+
+
+### BestFlow operations modules
+
+The API now exposes three prototype analytics modules: Emergency Flow (`POST /api/v1/emergency/summary`), Patient Flow ADT (`POST /api/v1/patient-flow/summary`), and Workforce Coverage (`POST /api/v1/workforce/coverage`). Module discovery is available at `GET /api/v1/modules`. See [patient-flow scope](docs/BESTFLOW_PATIENT_FLOW.md), [workforce coverage scope](docs/BESTFLOW_WORKFORCE.md), and the [module catalogue](docs/BESTFLOW_MODULE_CATALOG.md). These modules are descriptive prototypes; they are not connected to live hospital systems and do not provide clinical decisions, bed census, safe-staffing validation, or automated scheduling.
