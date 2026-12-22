@@ -17,9 +17,14 @@ SLOT_COLUMNS = {
 }
 
 
+def _is_null(value):
+    """Recognize blank cells and the source workbook's literal NULL marker."""
+    return value is None or (isinstance(value, str) and value.strip().upper() in {"", "NULL"})
+
+
 def _minutes(value):
     """Convert an Excel time/datetime or HH:MM[:SS] string to minutes since midnight."""
-    if value is None or value == "":
+    if _is_null(value):
         return None
     if isinstance(value, datetime):
         value = value.time()
@@ -100,6 +105,12 @@ def read_intervals(workbook_path):
             start_raw = values[positions[start_name]]
             end_raw = values[positions[end_name]]
             patient = values[positions[patient_name]]
+            if _is_null(start_raw):
+                start_raw = None
+            if _is_null(end_raw):
+                end_raw = None
+            if _is_null(patient):
+                patient = None
             if start_raw is None and end_raw is None and patient is None:
                 report["blank_slots_skipped"] += 1
                 continue
