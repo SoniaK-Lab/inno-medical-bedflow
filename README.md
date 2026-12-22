@@ -99,3 +99,8 @@ The API now exposes three prototype analytics modules: Emergency Flow (`POST /ap
 ### BestFlow forecasting models
 
 Two forecast endpoints provide hourly operational forecasts: POST /api/v1/patient-flow/forecast and POST /api/v1/workforce/forecast. The shared engine evaluates 24-hour seasonal-naive, trailing 24-hour moving-average and (with at least 336 observations) 168-hour seasonal-naive baselines using rolling-origin validation. It returns point forecasts and a nominal 90% empirical one-step error band for horizons up to 168 hours. See [forecast model design, input contracts and limitations](docs/BESTFLOW_FORECASTING_MODELS.md). Forecasts are prototypes, not calibrated multi-step intervals, clinical predictions or safe-staffing recommendations.
+
+
+### Real-data occupancy model experiment
+
+The public University of Utah ADT room-occupancy workbook has now been re-downloaded and checksum-verified against the preserved source. A reproducible training script fits aggregate daily occupancy baselines and writes a local model artifact (the raw data and generated artifact are not committed). Run `python scripts/train_utah_occupancy.py` after preparing the dataset. Results, source attribution, rolling-origin scores and limitations are documented in [the real-data experiment report](docs/UTAH_REAL_DATA_EXPERIMENT.md). This is room-occupancy forecasting only; it does not train full ADT, ED, workforce or staffed-bed-capacity models.
