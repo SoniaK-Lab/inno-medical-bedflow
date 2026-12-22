@@ -22,3 +22,5 @@ The loader splits at calendar gaps and zero capacity. In January–March 2022, 1
 SHA-256 of compressed files:
 - 2022: 976e940f171e9f06c31ba7c148159c5ba0ffc8de9fa27c1235d51e44d82762d7
 - 2025: c32590f8fed50180e68d8f3481d1173b911dae1f102db877da14e142a33e1392
+
+[Trained occupancy models, evaluation and usage](../../../docs/NY_BEDS.md)
