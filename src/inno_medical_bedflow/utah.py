@@ -151,12 +151,19 @@ def daily_occupancy_metrics(intervals):
             room = item["room_alias"]
             room_minutes[room] = room_minutes.get(room, 0.0) + item["duration_minutes"]
             # End events sort before start events at the same minute.
-            events.append((item["start_minute"], 1))
-            events.append((item["end_minute"], -1))
-        active = peak = 0
-        for minute, delta in sorted(events, key=lambda event: (event[0], event[1])):
-            active += delta
-            peak = max(peak, active)
+            events.append((item["start_minute"], 1, room))
+            events.append((item["end_minute"], -1, room))
+        room_active_counts = {}
+        active_rooms = peak = 0
+        for minute, delta, room in sorted(events, key=lambda event: (event[0], event[1])):
+            previous = room_active_counts.get(room, 0)
+            current = previous + delta
+            if previous == 0 and current > 0:
+                active_rooms += 1
+            elif previous > 0 and current == 0:
+                active_rooms -= 1
+            room_active_counts[room] = current
+            peak = max(peak, active_rooms)
         total_room_minutes = sum(room_minutes.values())
         observed_rooms = len({item["room_alias"] for item in rows})
         summaries.append({
