@@ -24,3 +24,7 @@ jobs:
           python -m inno_medical_bedflow prepare-utah
           python scripts/train_utah_occupancy.py
           test -s "$BESTFLOW_ARTIFACT_ROOT/utah_adt/trained_model.json"
+      - name: Replay synthetic ward and verify all forecast horizons
+        run: |
+          PYTHONPATH=src python -m inno_medical_bedflow.ward_replay --demo "$RUNNER_TEMP/ward" --first-origin 220 > replay.json
+          python -c "import json; r=json.load(open('replay.json')); assert [x['lead_days'] for x in r['by_horizon']] == list(range(1,8)); assert all(x['n']==173 for x in r['by_horizon'])"

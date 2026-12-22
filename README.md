@@ -61,6 +61,8 @@ python -c "from wsgiref.simple_server import make_server; from bestflow.api impo
 
 ## اجرای آزمایش‌ها
 
+برای مقایسهٔ مدل با خط مبنا به تفکیک روزهای ۱ تا ۷، [راهنمای بازپخش یک بخش](docs/WARD_REPLAY.md) و [گزارش مصنوعی](docs/ward_replay_synthetic.json) را ببینید.
+
 ### هستهٔ آزمایشگاهی
 
 ```bash
