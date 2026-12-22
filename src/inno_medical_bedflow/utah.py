@@ -146,13 +146,28 @@ def daily_occupancy_metrics(intervals):
     for day in sorted(by_day):
         rows = by_day[day]
         events = []
-        room_minutes = {}
+        room_intervals = {}
         for item in rows:
             room = item["room_alias"]
-            room_minutes[room] = room_minutes.get(room, 0.0) + item["duration_minutes"]
+            room_intervals.setdefault(room, []).append(
+                (item["start_minute"], item["end_minute"])
+            )
             # End events sort before start events at the same minute.
             events.append((item["start_minute"], 1, room))
             events.append((item["end_minute"], -1, room))
+        # Merge overlapping intervals per room to avoid double-counting room-hours.
+        room_minutes = {}
+        for room, spans in room_intervals.items():
+            merged_minutes = 0.0
+            start, end = sorted(spans)[0]
+            for next_start, next_end in sorted(spans)[1:]:
+                if next_start <= end:
+                    end = max(end, next_end)
+                else:
+                    merged_minutes += end - start
+                    start, end = next_start, next_end
+            merged_minutes += end - start
+            room_minutes[room] = merged_minutes
         room_active_counts = {}
         active_rooms = peak = 0
         for minute, delta, room in sorted(events, key=lambda event: (event[0], event[1])):
