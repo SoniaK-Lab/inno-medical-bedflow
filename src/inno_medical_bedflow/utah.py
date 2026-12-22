@@ -136,18 +136,61 @@ def read_intervals(workbook_path):
     return intervals, report
 
 
+def daily_occupancy_metrics(intervals):
+    """Summarize observed room occupancy without assuming hospital capacity."""
+    by_day = {}
+    for item in intervals:
+        by_day.setdefault(item["study_day"], []).append(item)
+
+    summaries = []
+    for day in sorted(by_day):
+        rows = by_day[day]
+        events = []
+        room_minutes = {}
+        for item in rows:
+            room = item["room_alias"]
+            room_minutes[room] = room_minutes.get(room, 0.0) + item["duration_minutes"]
+            # End events sort before start events at the same minute.
+            events.append((item["start_minute"], 1))
+            events.append((item["end_minute"], -1))
+        active = peak = 0
+        for minute, delta in sorted(events, key=lambda event: (event[0], event[1])):
+            active += delta
+            peak = max(peak, active)
+        total_room_minutes = sum(room_minutes.values())
+        observed_rooms = len({item["room_alias"] for item in rows})
+        summaries.append({
+            "study_day": day,
+            "occupied_intervals": len(rows),
+            "rooms_with_occupancy": observed_rooms,
+            "occupied_room_hours": round(total_room_minutes / 60, 3),
+            "mean_concurrent_occupied_rooms": round(total_room_minutes / 1440, 4),
+            "peak_concurrent_occupied_rooms": peak,
+            "capacity_denominator_available": False,
+        })
+    return summaries
+
+
 def prepare(workbook_path, output_dir):
-    """Export normalized room intervals and a transparent parsing report."""
+    """Export normalized room intervals, daily metrics, and a quality report."""
     intervals, report = read_intervals(workbook_path)
+    daily = daily_occupancy_metrics(intervals)
     os.makedirs(output_dir, exist_ok=True)
-    csv_path = os.path.join(output_dir, "room_intervals.csv")
-    report_path = os.path.join(output_dir, "ingestion_report.json")
     fields = ["study_day", "room_alias", "patient_alias", "slot",
               "start_minute", "end_minute", "duration_minutes"]
-    with open(csv_path, "w", newline="", encoding="utf-8") as stream:
+    with open(os.path.join(output_dir, "room_intervals.csv"), "w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
         writer.writerows(intervals)
-    with open(report_path, "w", encoding="utf-8") as stream:
+    daily_fields = ["study_day", "occupied_intervals", "rooms_with_occupancy",
+                    "occupied_room_hours", "mean_concurrent_occupied_rooms",
+                    "peak_concurrent_occupied_rooms", "capacity_denominator_available"]
+    with open(os.path.join(output_dir, "daily_occupancy_metrics.csv"), "w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=daily_fields)
+        writer.writeheader()
+        writer.writerows(daily)
+    report["daily_metrics_exported"] = len(daily)
+    report["daily_metrics_definition"] = "Observed room-hours and concurrent occupied rooms; no capacity denominator."
+    with open(os.path.join(output_dir, "ingestion_report.json"), "w", encoding="utf-8") as stream:
         json.dump(report, stream, indent=2, ensure_ascii=False)
     return report
