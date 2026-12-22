@@ -1,13 +1,22 @@
 # BestFlow Patient Flow Module
 
 ## Scope
-Descriptive analytics over authorized admission, transfer and discharge (ADT) movement events. Reports event counts, hourly movement volume, distinct pseudonymous references, and elapsed time between successive events for the same reference.
+Descriptive aggregation of pseudonymous admission, transfer, and discharge events. The module reports event counts, distinct pseudonymous references, event volume by hour, event type/location counts, and the mean interval between consecutive recorded events for each pseudonymous reference.
 
 ## Input contract
-Each event has a unique `event_id`, pseudonymous `patient_ref`, `event_type` (`admission`, `transfer`, or `discharge`), timezone-aware `occurred_at`, and optional source/destination locations. Events must be chronological per patient reference. `as_of` is a timezone-aware cutoff.
+Each event requires a unique `event_id`, a non-empty pseudonymous `patient_ref`, an `event_type` of `admission`, `transfer`, or `discharge`, and an ISO-8601 timestamp with an explicit UTC offset. Optional source/destination locations must be non-empty strings. The observation cutoff (`as_of`) must also be timezone-aware. Events are ordered chronologically per reference for interval calculation; the submitted batch itself need not be sorted.
 
-## Output and exclusions
-Returns a versioned `patient_flow` ModuleResult. Event counts are not current census, occupancy, staffed beds, or available capacity. It does not reconstruct current location or infer missing events. No patient-level identifiers are returned.
+## API
+`POST /api/v1/patient-flow/summary` with JSON body:
+```json
+{
+  "as_of": "2026-12-22T12:00:00Z",
+  "events": [
+    {"event_id":"e-001","patient_ref":"pseudo-001","event_type":"admission","occurred_at":"2026-12-22T09:00:00Z","destination_location":"Ward A"},
+    {"event_id":"e-002","patient_ref":"pseudo-001","event_type":"transfer","occurred_at":"2026-12-22T10:00:00Z","source_location":"Ward A","destination_location":"Ward B"}
+  ]
+}
+```
 
-## Production requirements
-Use authorized source systems and approved pseudonymization; validate local event semantics and duplicates; implement tenant isolation, access controls, retention and audit policies before live deployment.
+## Interpretation and exclusions
+Inter-event time is not length of stay. Event counts do not represent current census, staffed beds, bed availability, occupancy, or discharge readiness. No patient-level recommendations or predictions are produced. Production use requires authorized source-system mapping, pseudonymization, privacy/security controls, data-quality monitoring, and local workflow validation.
