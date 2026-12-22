@@ -1,6 +1,6 @@
 """Command line: synthetic validation, Utah ingestion, and room-occupancy baselines."""
 import argparse, csv, json, os, sys
-from . import baseline, core, utah
+from . import baseline, core, utah, sensitivity
 
 
 def write_tables(tables, out):
@@ -62,6 +62,9 @@ def main(argv=None):
     b.add_argument("--initial-train", type=int, default=28)
     b.add_argument("--horizon", type=int, default=7)
     b.add_argument("--step", type=int, default=7)
+    s = sub.add_parser("sensitivity-utah", help="compare forecast metrics across training windows and horizons")
+    s.add_argument("--input", default="data/processed/utah_adt/daily_occupancy_metrics.csv")
+    s.add_argument("--out", default="data/processed/utah_adt")
     d = sub.add_parser("demo"); d.add_argument("--seed", type=int, default=0)
     a = p.parse_args(argv)
     if a.cmd == "generate":
@@ -86,6 +89,12 @@ def main(argv=None):
         print(json.dumps({k: report[k] for k in ("method", "initial_train_days", "horizon_days",
                          "step_days", "study_day_count", "origin_count", "summary", "limitations")},
                          indent=2, ensure_ascii=False))
+    elif a.cmd == "sensitivity-utah":
+        rows = baseline.read_daily_metrics(a.input)
+        report = sensitivity.evaluate_sensitivity(rows)
+        sensitivity.write_sensitivity(report, a.out)
+        print(json.dumps({k: report[k] for k in ("method", "study_day_count", "configurations",
+                         "results", "interpretation_limits")}, indent=2, ensure_ascii=False))
     else:
         print(core.demo(a.seed))
     return 0

@@ -62,12 +62,15 @@ PYTHONPATH=src python -m inno_medical_bedflow prepare-utah
 
 خروجی‌های ingestion در `data/processed/utah_adt/` نوشته می‌شوند. جزئیات: [مستندات ingestion](docs/UTAH_INGESTION.md).
 
-### آزمایش baseline روی داده‌ی Utah
+### آزمایش پیش‌بینی و حساسیت روی داده‌ی Utah
 
-پس از آماده‌سازی داده، سه baseline ساده با ارزیابی زمانی expanding-window مقایسه می‌شوند:
+چهار روش (Persistence، میانگین متحرک ۷روزه، lag-7 و Simple Exponential Smoothing) با ارزیابی زمانی expanding-window مقایسه می‌شوند:
 
 ```bash
 PYTHONPATH=src python -m inno_medical_bedflow backtest-utah
+PYTHONPATH=src python -m inno_medical_bedflow sensitivity-utah
 ```
 
-این آزمایش MAE و RMSE را برای میانگین و اوج اتاق‌های هم‌زمان اشغال‌شده گزارش می‌کند. `lag_7` فقط benchmark با فاصله‌ی هفت StudyDay است، نه الگوی اثبات‌شده‌ی روزهای هفته؛ چون تاریخ تقویمی در داده‌ی در دسترس نیست. خروجی‌ها: `baseline_backtest.json` و `baseline_backtest_summary.csv`. این نتیجه اعتبارسنجی بالینی یا اثبات TRL 5 نیست. مستندات: [UTAH_BASELINE.md](docs/UTAH_BASELINE.md).
+آزمایش‌ها MAE و RMSE را برای میانگین و اوج اتاق‌های هم‌زمان اشغال‌شده گزارش می‌کنند. `lag_7` فقط benchmark با فاصله‌ی هفت StudyDay است، نه الگوی اثبات‌شده‌ی روزهای هفته؛ چون تاریخ تقویمی در داده‌ی در دسترس نیست. تحلیل حساسیت اثر پنجره‌ی آموزش و افق ۳، ۷ و ۱۴روزه را بررسی می‌کند. خروجی‌ها در `data/processed/utah_adt/` نوشته می‌شوند. مستندات: [UTAH_BASELINE.md](docs/UTAH_BASELINE.md) و [UTAH_SENSITIVITY.md](docs/UTAH_SENSITIVITY.md).
+
+این نتایج اعتبارسنجی بالینی یا اثبات TRL 5 نیستند؛ داده‌ی Utah فقط اشغال اتاق را نشان می‌دهد و ظرفیت تخت/بخش یا ظرفیت نیروی انسانی را مشخص نمی‌کند.

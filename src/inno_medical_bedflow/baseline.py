@@ -80,6 +80,7 @@ def rolling_origin_backtest(rows, initial_train=28, horizon=7, step=7):
             history = [float(row[target]) for row in history_rows]
             actuals = [float(row[target]) for row in ordered[origin:origin + horizon]]
             for strategy in STRATEGIES:
+                alpha = _select_ses_alpha(history) if strategy == "simple_exponential_smoothing" else None
                 predictions = _forecast(history, strategy, horizon)
                 for offset, (actual, predicted) in enumerate(zip(actuals, predictions), 1):
                     records.append({
@@ -90,6 +91,7 @@ def rolling_origin_backtest(rows, initial_train=28, horizon=7, step=7):
                         "predicted": round(predicted, 6),
                         "absolute_error": round(abs(actual - predicted), 6),
                         "squared_error": round((actual - predicted) ** 2, 6),
+                        "ses_alpha": alpha,
                     })
     if not records:
         raise ValueError("no rolling origins available")
