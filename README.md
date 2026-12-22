@@ -9,6 +9,8 @@ BestFlow ابزار پژوهشی تحلیل عملیات بیمارستان اس
 
 [معرفی محصول](BESTFLOW.md) · [معماری](docs/BESTFLOW_ARCHITECTURE.md) · [فهرست ماژول‌ها](docs/BESTFLOW_MODULE_CATALOG.md) · [نقشهٔ راه](docs/BESTFLOW_ROADMAP.md)
 
+[راهنمای ساختار داده‌ها و آماده‌سازی ICU و Utah](data/README.md)
+
 ## راه‌اندازی داشبورد
 
 Python 3.10 یا بالاتر لازم است. CI از Python 3.12 استفاده می‌کند. دستورها را در ریشهٔ مخزن، روی شاخه‌ای که پوشهٔ `src/bestflow` را دارد، اجرا کنید. نصب پایه برای نمایش دمو کافی است.
@@ -106,7 +108,7 @@ python scripts/train_matchrn_workforce.py --csv path/to/Nurse_shift_staffing_wor
 python scripts/validate_matchrn_grouped.py --csv path/to/Nurse_shift_staffing_workloadMatchRN_2018.csv --repeats 10
 ```
 
-**[RKI/DIVI](docs/RKI_ICU_CAPACITY_EXPERIMENT.md)** ظرفیت تجمیعی ICU بزرگسالان آلمان را تا ۴ آوریل ۲۰۲۳ بررسی می‌کند. فایل `Intensivregister_Deutschland_Kapazitaeten.csv` را از [مجموعهٔ تاریخی](https://doi.org/10.5281/zenodo.7798669) در زیرپوشهٔ `rki_icu/` قرار دهید.
+**[RKI/DIVI](docs/RKI_ICU_CAPACITY_EXPERIMENT.md)** ظرفیت تجمیعی ICU بزرگسالان آلمان را تا ۴ آوریل ۲۰۲۳ بررسی می‌کند. برای استخراج نسخهٔ تاریخی همراه پروژه، ابتدا `python -m bestflow.prepare_icu` را اجرا کنید.
 
 ```bash
 python -m pip install -e ".[icu-ml]"

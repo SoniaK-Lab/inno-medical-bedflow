@@ -1,5 +1,6 @@
 """Train leakage-safe ICU bed-capacity baselines on RKI/DIVI daily data."""
 from bestflow.artifacts import artifact_root
+from bestflow.prepare_icu import DATA, NATIONAL
 import argparse
 import json
 import os
@@ -172,7 +173,9 @@ def train(input_path, output_path, horizon=7, initial_train=365, step=28):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", default=str(artifact_root() / "rki_icu/Intensivregister_Deutschland_Kapazitaeten.csv"))
+    historical = DATA / "raw/rki_icu/2023-04-04" / NATIONAL
+    legacy = artifact_root() / "rki_icu" / NATIONAL
+    parser.add_argument("--input", default=str(historical if historical.exists() else legacy))
     parser.add_argument("--out", default=str(artifact_root() / "rki_icu/trained_model.json"))
     parser.add_argument("--horizon", type=int, default=7)
     parser.add_argument("--initial-train", type=int, default=365)

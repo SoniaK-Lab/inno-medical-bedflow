@@ -4,3 +4,6 @@ __pycache__/
 *.egg-info/
 .venv/
 /data/processed/
+/data/raw/
+/data/private/
+/data/reports/
