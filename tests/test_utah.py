@@ -48,6 +48,21 @@ class TestUtahIngestion(unittest.TestCase):
         self.assertEqual(len(report["invalid_intervals"]), 2)
         self.assertEqual(report["quality_status"], "review_required")
 
+    def test_daily_metrics_calculate_room_hours_and_peak_concurrency(self):
+        intervals = [
+            {"study_day": 1, "room_alias": "R1", "duration_minutes": 120,
+             "start_minute": 60, "end_minute": 180},
+            {"study_day": 1, "room_alias": "R2", "duration_minutes": 60,
+             "start_minute": 120, "end_minute": 180},
+            {"study_day": 1, "room_alias": "R1", "duration_minutes": 60,
+             "start_minute": 300, "end_minute": 360},
+        ]
+        metrics = utah.daily_occupancy_metrics(intervals)[0]
+        self.assertEqual(metrics["occupied_room_hours"], 4.0)
+        self.assertEqual(metrics["rooms_with_occupancy"], 2)
+        self.assertEqual(metrics["peak_concurrent_occupied_rooms"], 2)
+        self.assertFalse(metrics["capacity_denominator_available"])
+
     def test_prepare_writes_csv_and_json_report(self):
         path = self._workbook([
             ["R-01", 3, time(9, 0), time(10, 0), "PAT-123UU",
@@ -57,7 +72,9 @@ class TestUtahIngestion(unittest.TestCase):
             report = utah.prepare(path, out)
             self.assertTrue(os.path.exists(os.path.join(out, "room_intervals.csv")))
             self.assertTrue(os.path.exists(os.path.join(out, "ingestion_report.json")))
+            self.assertTrue(os.path.exists(os.path.join(out, "daily_occupancy_metrics.csv")))
             self.assertEqual(report["intervals_exported"], 1)
+            self.assertEqual(report["daily_metrics_exported"], 1)
 
 
 if __name__ == "__main__":
