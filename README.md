@@ -71,6 +71,6 @@ PYTHONPATH=src python -m inno_medical_bedflow backtest-utah
 PYTHONPATH=src python -m inno_medical_bedflow sensitivity-utah
 ```
 
-آزمایش‌ها MAE و RMSE را برای میانگین و اوج اتاق‌های هم‌زمان اشغال‌شده گزارش می‌کنند. lag-7 فقط benchmark با فاصله‌ی هفت StudyDay است، نه الگوی اثبات‌شده‌ی روزهای هفته؛ چون تاریخ تقویمی در داده‌ی در دسترس نیست. تحلیل حساسیت اثر پنجره‌ی آموزش و افق ۳، ۷ و ۱۴روزه را بررسی می‌کند. تحلیل جدید خطا را جداگانه برای هر lead (روز پیش‌بینی ۱ تا ۱۴ در مقیاس StudyDay) با MAE، RMSE و bias گزارش می‌کند. خروجی‌ها در data/processed/utah_adt/ نوشته می‌شوند. مستندات: [UTAH_BASELINE.md](docs/UTAH_BASELINE.md)، [UTAH_SENSITIVITY.md](docs/UTAH_SENSITIVITY.md) و [UTAH_HORIZON_ANALYSIS.md](docs/UTAH_HORIZON_ANALYSIS.md).
+آزمایش‌ها MAE و RMSE را برای میانگین و اوج اتاق‌های هم‌زمان اشغال‌شده گزارش می‌کنند. lag-7 فقط benchmark با فاصله‌ی هفت StudyDay است، نه الگوی اثبات‌شده‌ی روزهای هفته؛ چون تاریخ تقویمی در داده‌ی در دسترس نیست. تحلیل حساسیت اثر پنجره‌ی آموزش و افق ۳، ۷ و ۱۴روزه را بررسی می‌کند. تحلیل جدید خطا را جداگانه برای هر lead (روز پیش‌بینی ۱ تا ۱۴ در مقیاس StudyDay) با MAE، RMSE و bias گزارش می‌کند. خروجی‌ها در data/processed/utah_adt/ نوشته می‌شوند. مستندات: [UTAH_BASELINE.md](docs/UTAH_BASELINE.md)، [UTAH_SENSITIVITY.md](docs/UTAH_SENSITIVITY.md) و [UTAH_HORIZON_ANALYSIS.md](docs/UTAH_HORIZON_ANALYSIS.md) ? [UTAH_ROBUSTNESS_ANALYSIS.md](docs/UTAH_ROBUSTNESS_ANALYSIS.md).
 
 این نتایج اعتبارسنجی بالینی یا اثبات TRL 5 نیستند؛ داده‌ی Utah فقط اشغال اتاق را نشان می‌دهد و ظرفیت تخت/بخش یا ظرفیت نیروی انسانی را مشخص نمی‌کند.

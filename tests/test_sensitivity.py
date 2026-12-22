@@ -1,4 +1,4 @@
-import os
+﻿import os
 import tempfile
 import unittest
 
@@ -23,6 +23,8 @@ class TestSensitivity(unittest.TestCase):
         self.assertEqual([x["origin_count"] for x in report["results"][:8]], [11] * 8)
         self.assertEqual([x["origin_count"] for x in report["results"][8:]], [4] * 8)
         self.assertEqual({x["horizon"] for x in report["horizon_results"]}, {1, 2, 3, 4, 5, 6, 7})
+        self.assertTrue(report["origin_results"])
+        self.assertTrue(report["stability_results"])
 
     def test_horizon_metrics_count_each_origin_and_compute_signed_bias(self):
         records = [
@@ -37,6 +39,22 @@ class TestSensitivity(unittest.TestCase):
         })
         self.assertEqual(rows[1]["bias"], 2.0)
 
+    def test_origin_stability_aggregates_each_origin_and_shares_ties(self):
+        records = [
+            {"target": "t", "strategy": "a", "origin_study_day": 10, "absolute_error": 1.0},
+            {"target": "t", "strategy": "a", "origin_study_day": 10, "absolute_error": 3.0},
+            {"target": "t", "strategy": "b", "origin_study_day": 10, "absolute_error": 2.0},
+            {"target": "t", "strategy": "a", "origin_study_day": 20, "absolute_error": 4.0},
+            {"target": "t", "strategy": "b", "origin_study_day": 20, "absolute_error": 1.0},
+        ]
+        result = sensitivity.summarize_origin_stability(records)
+        self.assertEqual(len(result["origin_results"]), 4)
+        by_strategy = {row["strategy"]: row for row in result["stability_results"]}
+        self.assertEqual(by_strategy["a"]["mean_origin_mae"], 3.0)
+        self.assertEqual(by_strategy["b"]["mean_origin_mae"], 1.5)
+        self.assertEqual(by_strategy["a"]["win_rate"], 0.25)
+        self.assertEqual(by_strategy["b"]["win_rate"], 0.75)
+
     def test_ses_alpha_values_are_training_selected_and_valid(self):
         report = sensitivity.evaluate_sensitivity(
             self._rows(),
@@ -48,14 +66,18 @@ class TestSensitivity(unittest.TestCase):
             self.assertTrue(row["ses_alpha_values"])
             self.assertTrue(set(row["ses_alpha_values"]).issubset(set(sensitivity.baseline.SES_ALPHAS)))
 
-    def test_writes_json_and_both_csv_summaries(self):
+    def test_writes_all_summaries(self):
         report = sensitivity.evaluate_sensitivity(
             self._rows(),
             ({"initial_train": 28, "horizon": 7, "step": 7},),
         )
         with tempfile.TemporaryDirectory() as output:
             sensitivity.write_sensitivity(report, output)
-            for name in ("sensitivity_report.json", "sensitivity_summary.csv", "sensitivity_horizon_summary.csv"):
+            for name in (
+                "sensitivity_report.json", "sensitivity_summary.csv",
+                "sensitivity_horizon_summary.csv", "sensitivity_origin_summary.csv",
+                "sensitivity_stability_summary.csv",
+            ):
                 self.assertTrue(os.path.isfile(os.path.join(output, name)))
 
 
