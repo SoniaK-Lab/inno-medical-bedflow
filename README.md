@@ -1,4 +1,4 @@
-﻿# inno-medical-bedflow
+# inno-medical-bedflow
 
 **Ù¾ÛŒØ´â€ŒØ¨ÛŒÙ†ÛŒ Ø¸Ø±ÙÛŒØª ØªØ®Øª Ùˆ Ø¬Ø±ÛŒØ§Ù† Ø¨ÛŒÙ…Ø§Ø±Ø§Ù†**
 
@@ -78,3 +78,7 @@ PYTHONPATH=src python -m inno_medical_bedflow sensitivity-utah
 ## BestFlow platform
 
 The repository now includes the BestFlow product architecture and roadmap, plus an initial standalone Emergency Management analytics module. See [BestFlow overview](BESTFLOW.md), [architecture](docs/BESTFLOW_ARCHITECTURE.md), [module catalogue](docs/BESTFLOW_MODULE_CATALOG.md), [roadmap](docs/BESTFLOW_ROADMAP.md), and [Emergency Management v0.1](docs/BESTFLOW_EMERGENCY_MODULE.md).
+
+### BestFlow API foundation
+
+A dependency-free WSGI API now exposes health, module discovery, and descriptive emergency-flow summaries. See [API setup and limitations](docs/BESTFLOW_API.md). It is a local development prototype, not a secured hospital deployment.

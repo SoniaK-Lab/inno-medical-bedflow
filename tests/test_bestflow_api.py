@@ -1,0 +1,58 @@
+﻿import io
+import json
+import unittest
+
+from bestflow.api import create_app
+
+
+class BestFlowApiTests(unittest.TestCase):
+    def setUp(self):
+        self.app = create_app()
+
+    def request(self, path, method="GET", payload=None, content_type="application/json"):
+        body = json.dumps(payload).encode("utf-8") if payload is not None else b""
+        environ = {"REQUEST_METHOD": method, "PATH_INFO": path, "CONTENT_TYPE": content_type,
+                   "CONTENT_LENGTH": str(len(body)), "wsgi.input": io.BytesIO(body)}
+        captured = {}
+        def start_response(status, headers):
+            captured["status"], captured["headers"] = status, dict(headers)
+        response = b"".join(self.app(environ, start_response))
+        captured["body"] = json.loads(response.decode("utf-8"))
+        return captured
+
+    def test_health_and_module_discovery(self):
+        self.assertEqual(self.request("/health")["body"]["status"], "ok")
+        self.assertEqual(self.request("/api/v1/modules")["body"]["modules"], ["emergency_flow"])
+
+    def test_emergency_summary_contract_does_not_echo_visit_ids(self):
+        result = self.request("/api/v1/emergency/summary", "POST", {
+            "as_of": "2026-12-22T12:00:00+00:00", "visits": [
+                {"visit_id": "synthetic-1", "arrived_at": "2026-12-22T10:00:00+00:00", "assessment_started_at": "2026-12-22T10:20:00+00:00"},
+                {"visit_id": "synthetic-2", "arrived_at": "2026-12-22T11:00:00+00:00"}]})
+        self.assertEqual(result["status"], "200 OK")
+        self.assertEqual(result["body"]["payload"]["visit_count"], 2)
+        self.assertEqual(result["body"]["payload"]["waiting_count_as_of"], 2)
+        self.assertNotIn("synthetic-1", json.dumps(result["body"]))
+        self.assertEqual(result["body"]["result_type"], "observed")
+
+    def test_rejects_timezone_naive_timestamps(self):
+        result = self.request("/api/v1/emergency/summary", "POST", {"as_of": "2026-12-22T12:00:00", "visits": []})
+        self.assertEqual(result["status"], "400 Bad Request")
+        self.assertEqual(result["body"]["error"], "invalid_request")
+
+    def test_rejects_non_string_visit_identifier(self):
+        result = self.request("/api/v1/emergency/summary", "POST", {"as_of": "2026-12-22T12:00:00+00:00", "visits": [{"visit_id": [], "arrived_at": "2026-12-22T10:00:00+00:00"}]})
+        self.assertEqual(result["status"], "400 Bad Request")
+
+    def test_rejects_wrong_content_type_and_method(self):
+        wrong_type = self.request("/api/v1/emergency/summary", "POST", {}, "text/plain")
+        wrong_method = self.request("/health", "POST", {})
+        self.assertEqual(wrong_type["status"], "415 Unsupported Media Type")
+        self.assertEqual(wrong_method["status"], "405 Method Not Allowed")
+
+    def test_unknown_route(self):
+        self.assertEqual(self.request("/missing")["status"], "404 Not Found")
+
+
+if __name__ == "__main__":
+    unittest.main()
