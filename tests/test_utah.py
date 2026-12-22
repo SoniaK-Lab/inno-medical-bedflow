@@ -65,6 +65,39 @@ class TestUtahIngestion(unittest.TestCase):
         self.assertEqual(metrics["peak_concurrent_occupied_rooms"], 2)
         self.assertFalse(metrics["capacity_denominator_available"])
 
+    def test_daily_metrics_keep_observed_zero_occupancy_days(self):
+        intervals = [
+            {"study_day": 1, "room_alias": "R1", "duration_minutes": 60,
+             "start_minute": 60, "end_minute": 120},
+        ]
+        metrics = utah.daily_occupancy_metrics(intervals, study_days=[1, 2, 3])
+        self.assertEqual([row["study_day"] for row in metrics], [1, 2, 3])
+        zero_day = metrics[1]
+        self.assertEqual(zero_day["occupied_intervals"], 0)
+        self.assertEqual(zero_day["rooms_with_occupancy"], 0)
+        self.assertEqual(zero_day["occupied_room_hours"], 0)
+        self.assertEqual(zero_day["mean_concurrent_occupied_rooms"], 0)
+        self.assertEqual(zero_day["peak_concurrent_occupied_rooms"], 0)
+        self.assertFalse(zero_day["capacity_denominator_available"])
+
+    def test_prepare_includes_source_day_with_only_empty_room_record(self):
+        path = self._workbook([
+            ["R-01", 1, time(8, 0), time(9, 0), "PAT-123UU",
+             None, None, None, None, None, None],
+            ["R-02", 2, time(0, 0), time(23, 59), "PAT-912UU",
+             None, None, None, None, None, None],
+        ])
+        with tempfile.TemporaryDirectory() as out:
+            report = utah.prepare(path, out)
+            import csv
+            with open(os.path.join(out, "daily_occupancy_metrics.csv"),
+                      newline="", encoding="utf-8") as stream:
+                rows = list(csv.DictReader(stream))
+            self.assertEqual([int(row["study_day"]) for row in rows], [1, 2])
+            self.assertEqual(int(rows[1]["occupied_intervals"]), 0)
+            self.assertEqual(float(rows[1]["occupied_room_hours"]), 0)
+            self.assertEqual(report["daily_metrics_exported"], 2)
+
     def test_prepare_writes_csv_and_json_report(self):
         path = self._workbook([
             ["R-01", 3, time(9, 0), time(10, 0), "PAT-123UU",
