@@ -34,6 +34,7 @@ def forecast_workforce_demand(history, *, as_of: datetime, horizon_hours=24):
     limits = ("Forecasts represent aggregate required headcount, not individual employee assignments.",
         "History must represent approved operational demand, not actual staff present.",
         "Not a safe-staffing recommendation; credentials, acuity, labor rules and fatigue are not modeled.",
+        "Empirical one-step error bands are not calibrated multi-step prediction intervals.",
         "Requires complete consecutive hourly history; monitor error and recalibrate with governance.")
     return ModuleResult.create(module="workforce_demand_forecast", payload=payload,
         result_type="predicted", data_as_of=as_of.isoformat(), data_quality=ModuleStatus.OK, limitations=limits)
