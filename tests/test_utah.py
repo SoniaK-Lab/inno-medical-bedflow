@@ -36,6 +36,16 @@ class TestUtahIngestion(unittest.TestCase):
         self.assertFalse(report["capacity_inferred"])
         self.assertFalse(report["ward_mapping_available"])
 
+    def test_literal_null_markers_are_treated_as_blank_slots(self):
+        path = self._workbook([
+            ["R-01", 1, time(8, 0), time(9, 0), "PAT-123UU",
+             "NULL", "NULL", "NULL", "NULL", "NULL", "NULL"],
+        ])
+        intervals, report = utah.read_intervals(path)
+        self.assertEqual(len(intervals), 1)
+        self.assertEqual(report["blank_slots_skipped"], 2)
+        self.assertEqual(report["invalid_intervals"], [])
+
     def test_rejects_invalid_or_incomplete_interval(self):
         path = self._workbook([
             ["R-01", 1, time(13, 0), time(12, 0), "PAT-123UU",
