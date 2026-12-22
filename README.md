@@ -82,3 +82,7 @@ The repository now includes the BestFlow product architecture and roadmap, plus 
 ### BestFlow API foundation
 
 A dependency-free WSGI API now exposes health, module discovery, and descriptive emergency-flow summaries. See [API setup and limitations](docs/BESTFLOW_API.md). It is a local development prototype, not a secured hospital deployment.
+
+### BestFlow PostgreSQL persistence foundation
+
+An optional PostgreSQL adapter and initial aggregate-results migration are available. See [PostgreSQL setup and deployment limits](docs/BESTFLOW_POSTGRES.md). No live database is provisioned or connected by this repository change.
