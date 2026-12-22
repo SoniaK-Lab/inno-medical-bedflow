@@ -5,7 +5,8 @@ import math
 import os
 
 TARGETS = ("mean_concurrent_occupied_rooms", "peak_concurrent_occupied_rooms")
-STRATEGIES = ("persistence", "trailing_mean_7", "lag_7")
+STRATEGIES = ("persistence", "trailing_mean_7", "lag_7", "simple_exponential_smoothing")
+SES_ALPHAS = tuple(i / 10 for i in range(1, 10))
 
 
 def read_daily_metrics(path):
@@ -21,6 +22,27 @@ def read_daily_metrics(path):
     return rows
 
 
+def _ses_level(values, alpha):
+    level = float(values[0])
+    for value in values[1:]:
+        level = alpha * float(value) + (1 - alpha) * level
+    return level
+
+
+def _select_ses_alpha(history):
+    """Select alpha by one-step chronological validation within training data only."""
+    if len(history) < 8:
+        raise ValueError("simple_exponential_smoothing requires at least eight training days")
+    scores = []
+    for alpha in SES_ALPHAS:
+        errors = []
+        for end in range(7, len(history)):
+            predicted = _ses_level(history[:end], alpha)
+            errors.append(abs(float(history[end]) - predicted))
+        scores.append((sum(errors) / len(errors), alpha))
+    return min(scores)[1]
+
+
 def _forecast(history, strategy, horizon):
     if strategy == "persistence":
         return [history[-1]] * horizon
@@ -30,9 +52,10 @@ def _forecast(history, strategy, horizon):
     if strategy == "lag_7":
         if len(history) < 7:
             raise ValueError("lag_7 requires at least seven observed days")
-        return list(history[-7:])[:horizon] if horizon <= 7 else [
-            history[-7:][i % 7] for i in range(horizon)
-        ]
+        return [history[-7:][i % 7] for i in range(horizon)]
+    if strategy == "simple_exponential_smoothing":
+        alpha = _select_ses_alpha(history)
+        return [_ses_level(history, alpha)] * horizon
     raise ValueError(f"unknown strategy: {strategy}")
 
 
@@ -60,12 +83,10 @@ def rolling_origin_backtest(rows, initial_train=28, horizon=7, step=7):
                 predictions = _forecast(history, strategy, horizon)
                 for offset, (actual, predicted) in enumerate(zip(actuals, predictions), 1):
                     records.append({
-                        "target": target,
-                        "strategy": strategy,
+                        "target": target, "strategy": strategy,
                         "origin_study_day": days[origin - 1],
                         "forecast_study_day": days[origin + offset - 1],
-                        "horizon": offset,
-                        "actual": round(actual, 6),
+                        "horizon": offset, "actual": round(actual, 6),
                         "predicted": round(predicted, 6),
                         "absolute_error": round(abs(actual - predicted), 6),
                         "squared_error": round((actual - predicted) ** 2, 6),
@@ -90,6 +111,7 @@ def rolling_origin_backtest(rows, initial_train=28, horizon=7, step=7):
         "limitations": [
             "StudyDay is a study-relative index; lag_7 is a lag benchmark, not a verified weekday pattern.",
             "The source contains room occupancy, not ward-level beds or staffed capacity.",
+            "SES alpha is selected by inner one-step chronological validation using training data only.",
             "This small retrospective benchmark is not clinical or operational validation.",
         ],
         "summary": summary, "forecasts": records,
