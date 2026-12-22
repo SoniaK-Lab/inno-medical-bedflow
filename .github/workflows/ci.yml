@@ -15,3 +15,4 @@ jobs:
           PYTHONPATH=src python -m inno_medical_bedflow prepare-utah --out /tmp/utah_adt_ci
           test -s /tmp/utah_adt_ci/room_intervals.csv
           test -s /tmp/utah_adt_ci/ingestion_report.json
+          test -s /tmp/utah_adt_ci/daily_occupancy_metrics.csv
