@@ -50,3 +50,14 @@ python -m unittest discover -s tests -v
 نتیجه‌ی کامل: [docs/VALIDATION.md](docs/VALIDATION.md) · کارت داده: [docs/DATA_CARD.md](docs/DATA_CARD.md)
 
 > ⚠️ همه‌ی اعداد روی داده‌ی مصنوعی‌اند و ادعای عملکرد بالینی یا میدانی نیستند.
+
+## داده‌ی بیرونی Utah (مرحله‌ی آماده‌سازی)
+
+یک مبدل مستقل و محافظه‌کار برای استخراج بازه‌های اشغال اتاق از فایل Excel دیتاست Utah اضافه شده است. این مسیر هنوز به مدل پیش‌بینی متصل نیست و ظرفیت تخت یا عضویت بخش را حدس نمی‌زند.
+
+```bash
+pip install -r requirements.txt
+PYTHONPATH=src python -m inno_medical_bedflow prepare-utah
+```
+
+خروجی‌ها در `data/processed/utah_adt/` نوشته می‌شوند. جزئیات قالب خروجی و محدودیت‌ها: [docs/UTAH_INGESTION.md](docs/UTAH_INGESTION.md). تست‌های مبدل در `tests/test_utah.py` قرار دارند.
