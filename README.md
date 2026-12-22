@@ -31,7 +31,7 @@
 4. ⬜ TRL 5: اعتبارسنجی در محیط مرتبط با داده‌ی واقعی بی‌نام‌شده — نیازمندی‌ها در [docs/TRL.md](docs/TRL.md).
 
 ## یادداشت
-این ریپو بخشی از مجموعه‌ی `inno-medical-*` برای دانشگاه‌های علوم پزشکی و وزارت بهداشت است. هیچ‌یک از خروجی‌ها جایگزین قضاوت بالینی نیست.
+این ریپو بخشی از مجموعه‌ی inno-medical-* برای دانشگاه‌های علوم پزشکی و وزارت بهداشت است. هیچ‌یک از خروجی‌ها جایگزین قضاوت بالینی نیست.
 
 ## راه‌اندازی سریع
 ```bash
@@ -60,9 +60,9 @@ python -m pip install -r requirements.txt
 PYTHONPATH=src python -m inno_medical_bedflow prepare-utah
 ```
 
-خروجی‌های ingestion در `data/processed/utah_adt/` نوشته می‌شوند. جزئیات: [مستندات ingestion](docs/UTAH_INGESTION.md).
+خروجی‌های ingestion در data/processed/utah_adt/ نوشته می‌شوند. جزئیات: [مستندات ingestion](docs/UTAH_INGESTION.md).
 
-### آزمایش پیش‌بینی و حساسیت روی داده‌ی Utah
+### آزمایش پیش‌بینی و تحلیل خطا روی داده‌ی Utah
 
 چهار روش (Persistence، میانگین متحرک ۷روزه، lag-7 و Simple Exponential Smoothing) با ارزیابی زمانی expanding-window مقایسه می‌شوند:
 
@@ -71,6 +71,6 @@ PYTHONPATH=src python -m inno_medical_bedflow backtest-utah
 PYTHONPATH=src python -m inno_medical_bedflow sensitivity-utah
 ```
 
-آزمایش‌ها MAE و RMSE را برای میانگین و اوج اتاق‌های هم‌زمان اشغال‌شده گزارش می‌کنند. `lag_7` فقط benchmark با فاصله‌ی هفت StudyDay است، نه الگوی اثبات‌شده‌ی روزهای هفته؛ چون تاریخ تقویمی در داده‌ی در دسترس نیست. تحلیل حساسیت اثر پنجره‌ی آموزش و افق ۳، ۷ و ۱۴روزه را بررسی می‌کند. خروجی‌ها در `data/processed/utah_adt/` نوشته می‌شوند. مستندات: [UTAH_BASELINE.md](docs/UTAH_BASELINE.md) و [UTAH_SENSITIVITY.md](docs/UTAH_SENSITIVITY.md).
+آزمایش‌ها MAE و RMSE را برای میانگین و اوج اتاق‌های هم‌زمان اشغال‌شده گزارش می‌کنند. lag-7 فقط benchmark با فاصله‌ی هفت StudyDay است، نه الگوی اثبات‌شده‌ی روزهای هفته؛ چون تاریخ تقویمی در داده‌ی در دسترس نیست. تحلیل حساسیت اثر پنجره‌ی آموزش و افق ۳، ۷ و ۱۴روزه را بررسی می‌کند. تحلیل جدید خطا را جداگانه برای هر lead (روز پیش‌بینی ۱ تا ۱۴ در مقیاس StudyDay) با MAE، RMSE و bias گزارش می‌کند. خروجی‌ها در data/processed/utah_adt/ نوشته می‌شوند. مستندات: [UTAH_BASELINE.md](docs/UTAH_BASELINE.md)، [UTAH_SENSITIVITY.md](docs/UTAH_SENSITIVITY.md) و [UTAH_HORIZON_ANALYSIS.md](docs/UTAH_HORIZON_ANALYSIS.md).
 
 این نتایج اعتبارسنجی بالینی یا اثبات TRL 5 نیستند؛ داده‌ی Utah فقط اشغال اتاق را نشان می‌دهد و ظرفیت تخت/بخش یا ظرفیت نیروی انسانی را مشخص نمی‌کند.
