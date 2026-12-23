@@ -95,5 +95,42 @@ class ForecastApiTests(unittest.TestCase):
         self.assertEqual(result["status"], "400 Bad Request")
         self.assertIn("less than one hour", result["body"]["message"])
 
+    def test_aggregate_patient_forecast_overflow_is_rejected(self):
+        start = datetime(2026, 12, 1, tzinfo=timezone.utc)
+        history = []
+        for i in range(72):
+            timestamp = (start + timedelta(hours=i)).isoformat()
+            history.extend([
+                {"timestamp": timestamp, "event_type": "admission", "count": 1e308},
+                {"timestamp": timestamp, "event_type": "transfer", "count": 1e308},
+            ])
+        result = self.request("/api/v1/patient-flow/forecast", {
+            "as_of": (start + timedelta(hours=71)).isoformat(),
+            "horizon_hours": 6,
+            "history": history,
+        })
+        self.assertEqual(result["status"], "400 Bad Request")
+        self.assertIn("numeric range", result["body"]["message"])
+
+    def test_non_finite_empirical_band_is_rejected(self):
+        start = datetime(2026, 12, 1, tzinfo=timezone.utc)
+        history = []
+        for i in range(72):
+            timestamp = (start + timedelta(hours=i)).isoformat()
+            history.extend([
+                {"timestamp": timestamp, "event_type": "admission", "count": 1e308},
+                {"timestamp": timestamp, "event_type": "transfer", "count": 1e308},
+            ])
+        # Constant series have zero error radius; use a final changed value to
+        # ensure an unrepresentable upper empirical band is rejected.
+        history[-1]["count"] = 0.0
+        result = self.request("/api/v1/patient-flow/forecast", {
+            "as_of": (start + timedelta(hours=71)).isoformat(),
+            "horizon_hours": 6,
+            "history": history,
+        })
+        self.assertEqual(result["status"], "400 Bad Request")
+        self.assertIn("numeric range", result["body"]["message"])
+
 if __name__ == "__main__":
     unittest.main()
