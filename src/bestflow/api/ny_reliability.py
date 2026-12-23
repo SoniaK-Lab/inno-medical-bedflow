@@ -101,7 +101,8 @@ def evaluate(document):
         "evaluation": {"target_start": next(d for d in days if d > cutoff).isoformat(),
                        "target_end": days[-1].isoformat(), "pairs": len(evaluation),
                        "unique_days": sum(d > cutoff for d in days),
-                       "metrics": _metrics(evaluation),
+                       "metrics": _metrics([(day, actual, prediction, baseline)
+                                            for day, facility, actual, prediction, baseline in evaluation]),
                        "empirical_interval_coverage": round(covered / len(evaluation), 4),
                        "interval_radius": round(radius, 4) if radius is not None else None,
                        "average_interval_width": round(width / len(evaluation), 4) if radius is not None else None},
