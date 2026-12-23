@@ -15,15 +15,22 @@ The existing `inno-medical-bedflow` repository is the initial foundation: its cu
 3. **Predictive intelligence:** identify demand patterns, operational risks, and uncertainty early.
 4. **Responsible automation:** automate repeatable administrative workflows while keeping people in control of consequential decisions.
 
+## Documentation and product design
+
+- [Detailed module specification — Persian](docs/BESTFLOW_MODULE_SPECIFICATION_FA.md): module goals, sub-capabilities, inputs, outputs, KPIs, dependencies, current status and future scope.
+- [Module catalogue](docs/BESTFLOW_MODULE_CATALOG.md): domain map, implementation status and definition of done.
+- [Architecture](docs/BESTFLOW_ARCHITECTURE.md): layers, module boundaries, shared contracts and cross-module interactions.
+- [Development roadmap](docs/BESTFLOW_ROADMAP.md): staged delivery, exit criteria and next implementation priorities.
+
 ## Architecture at a glance
 
 BestFlow is organized as a layered, API-first **modular monolith** initially. Modules have explicit boundaries and contracts while sharing platform capabilities for identity, audit, data governance, integration, and observability. Services can be extracted later only when scale, reliability, or independent deployment needs justify it.
 
 - **Experience layer:** executive, department, clinician, workforce, and patient-facing interfaces.
-- **Hospital domain modules:** patient flow, emergency, workforce, operating room, pharmacy, inventory, equipment, appointments, finance, facilities, quality, and safety.
+- **Hospital domain modules:** bed/capacity, patient flow, emergency, workforce, operating room, pharmacy, inventory, equipment, appointments, diagnostics, finance, facilities, quality, and safety.
 - **Intelligence layer:** forecasting, risk, optimization, simulation, explainability, anomaly detection, and an AI copilot.
 - **Data and integration layer:** validated ingestion, canonical data models, event processing, analytics storage, and HIS/EHR interoperability.
-- **Platform foundation:** identity and access, privacy, audit, API gateway, monitoring, backup, and governance.
+- **Platform foundation:** identity and access, privacy, audit, monitoring, backup, and governance.
 
 ## Delivery principles
 
@@ -33,20 +40,25 @@ BestFlow is organized as a layered, API-first **modular monolith** initially. Mo
 - Require human approval for consequential clinical and operational actions.
 - Do not infer hospital capacity, ward structure, or clinical suitability from room-occupancy data alone.
 - Validate with each participating hospital before making operational performance claims.
+- Do not advertise planned domains as implemented capabilities.
 
-## Initial implementation scope
+## Current repository capabilities
 
-1. Establish the platform foundation and module contracts.
-2. Preserve and wrap the existing bed/room occupancy analysis as the first domain capability.
-3. Develop emergency-flow analytics as the next module, initially using clearly labeled synthetic or appropriately authorized data.
-4. Develop workforce planning as a separate module with explicit staffing rules and constraints.
+The repository currently includes prototype or research capabilities for:
 
-## Documentation
+- Bed/room occupancy research, forecasting experiments and model comparisons.
+- Descriptive patient-flow event aggregation and hourly event-volume forecasting.
+- Descriptive emergency visit analytics.
+- Aggregate role/shift workforce coverage and hourly demand forecasting.
+- Historical RKI/DIVI ICU research metrics.
+- Optional MatchRN workforce research endpoints requiring local research artifacts.
+- A local dashboard with synthetic demo data and separate research panels.
+- An initial PostgreSQL migration and repository adapter.
 
-- [Architecture](docs/BESTFLOW_ARCHITECTURE.md)
-- [Module catalogue](docs/BESTFLOW_MODULE_CATALOG.md)
-- [Development roadmap](docs/BESTFLOW_ROADMAP.md)
+These capabilities have specific limitations. See [the module catalogue](docs/BESTFLOW_MODULE_CATALOG.md) and [the detailed specification](docs/BESTFLOW_MODULE_SPECIFICATION_FA.md).
 
 ## Current maturity and limitations
 
-BestFlow is a product architecture and development roadmap, not a completed hospital information system. The current repository contains an early research/prototype capability based on a de-identified public room-occupancy dataset. It does not yet provide live HIS/EHR integration, verified bed-capacity management, patient-level workflows, production-grade clinical decision support, or multi-hospital operational validation.
+BestFlow is a product architecture and development roadmap, not a completed hospital information system. The current repository does not yet provide live HIS/EHR integration, verified live bed-capacity management, complete patient-level workflows, production-grade clinical decision support, production authentication/authorization/audit, or multi-hospital operational validation.
+
+The documented bed-forecasting core claims TRL 4 based on laboratory evidence; TRL 5 is not claimed. Adding product modules or offline research experiments alone does not establish a higher TRL. Hospital-specific validation in a relevant environment is required.
