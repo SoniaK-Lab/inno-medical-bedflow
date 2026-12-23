@@ -15,6 +15,8 @@ from bestflow.api.ny_beds import historical_forecast, research_metrics as ny_met
 from bestflow.innovation.capacity_sentinel import analyze as capacity_sentinel
 from bestflow.innovation.surge_lab import run as surge_lab
 from bestflow.innovation.model_watch import monitor as model_watch
+from bestflow.innovation.uncertainty_lab import evaluate as uncertainty_lab
+from bestflow.innovation.facility_scorecard import report as facility_scorecard
 
 _MAX_BODY_BYTES = 1_000_000
 
@@ -170,7 +172,7 @@ def create_app():
         if path == "/api/v1/modules":
             if method != "GET":
                 return _json_response(start_response, "405 Method Not Allowed", {"error": "method_not_allowed"})
-            return _json_response(start_response, "200 OK", {"modules": ["emergency_flow", "patient_flow", "workforce_coverage", "patient_flow_forecast", "workforce_demand_forecast", "icu_capacity_intelligence"]})
+            return _json_response(start_response, "200 OK", {"modules": ["emergency_flow", "patient_flow", "workforce_coverage", "patient_flow_forecast", "workforce_demand_forecast", "icu_capacity_intelligence", "capacity_sentinel", "surge_lab", "model_watch", "uncertainty_lab", "facility_scorecard"]})
         handlers = {"/api/v1/emergency/summary": ("POST", _emergency_summary),
             "/api/v1/patient-flow/summary": ("POST", _patient_flow),
             "/api/v1/workforce/coverage": ("POST", _workforce_coverage),
@@ -179,7 +181,9 @@ def create_app():
             "/api/v1/ny-beds/historical-forecast": ("POST", historical_forecast),
             "/api/v1/innovation/capacity-sentinel": ("POST", capacity_sentinel),
             "/api/v1/innovation/surge-lab": ("POST", surge_lab),
-            "/api/v1/innovation/model-watch": ("POST", model_watch)}
+            "/api/v1/innovation/model-watch": ("POST", model_watch),
+            "/api/v1/innovation/uncertainty-lab": ("POST", uncertainty_lab),
+            "/api/v1/innovation/facility-scorecard": ("POST", facility_scorecard)}
         if path not in handlers:
             return _json_response(start_response, "404 Not Found", {"error": "not_found"})
         expected_method, handler = handlers[path]
