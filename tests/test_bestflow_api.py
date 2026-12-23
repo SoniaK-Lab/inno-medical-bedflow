@@ -26,7 +26,25 @@ class BestFlowApiTests(unittest.TestCase):
 
     def test_health_and_module_discovery(self):
         self.assertEqual(self.request("/health")["body"]["status"], "ok")
-        self.assertEqual(self.request("/api/v1/modules")["body"]["modules"], ["emergency_flow", "patient_flow", "workforce_coverage", "patient_flow_forecast", "workforce_demand_forecast", "icu_capacity_intelligence"])
+        body = self.request("/api/v1/modules")["body"]
+        # Preserve the original field for existing dashboard/API consumers.
+        self.assertEqual(body["modules"], [
+            "emergency_flow", "patient_flow", "workforce_coverage",
+            "patient_flow_forecast", "workforce_demand_forecast",
+            "icu_capacity_intelligence",
+        ])
+        self.assertEqual(body["catalog_version"], "1.0")
+        capabilities = {item["id"]: item for item in body["capabilities"]}
+        self.assertEqual(capabilities["emergency_flow"]["status"], "prototype")
+        self.assertEqual(capabilities["icu_capacity_intelligence"]["status"], "research_only")
+        self.assertEqual(capabilities["bed_capacity_management"]["status"], "planned")
+        self.assertIn("limitations", capabilities["emergency_flow"])
+        self.assertIn("GET /api/v1/icu-capacity/research-metrics",
+                        capabilities["icu_capacity_intelligence"]["endpoints"])
+        self.assertEqual(
+            sum(body["summary"].values()),
+            len(body["capabilities"]),
+        )
 
     def test_emergency_summary_contract_does_not_echo_visit_ids(self):
         result = self.request("/api/v1/emergency/summary", "POST", {
