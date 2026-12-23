@@ -12,6 +12,9 @@ from bestflow.api.forecasts import patient_forecast, workforce_forecast
 from bestflow.api.workforce_research import workforce_research_metrics, predict_workforce_research
 from bestflow.api.icu_capacity import icu_capacity_metrics
 from bestflow.api.ny_beds import historical_forecast, research_metrics as ny_metrics
+from bestflow.innovation.capacity_sentinel import analyze as capacity_sentinel
+from bestflow.innovation.surge_lab import run as surge_lab
+from bestflow.innovation.model_watch import monitor as model_watch
 
 _MAX_BODY_BYTES = 1_000_000
 
@@ -173,7 +176,10 @@ def create_app():
             "/api/v1/workforce/coverage": ("POST", _workforce_coverage),
             "/api/v1/patient-flow/forecast": ("POST", patient_forecast),
             "/api/v1/workforce/forecast": ("POST", workforce_forecast),
-            "/api/v1/ny-beds/historical-forecast": ("POST", historical_forecast)}
+            "/api/v1/ny-beds/historical-forecast": ("POST", historical_forecast),
+            "/api/v1/innovation/capacity-sentinel": ("POST", capacity_sentinel),
+            "/api/v1/innovation/surge-lab": ("POST", surge_lab),
+            "/api/v1/innovation/model-watch": ("POST", model_watch)}
         if path not in handlers:
             return _json_response(start_response, "404 Not Found", {"error": "not_found"})
         expected_method, handler = handlers[path]
