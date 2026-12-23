@@ -11,6 +11,7 @@ from bestflow.modules.workforce import ShiftAssignment, analyze_staffing_coverag
 from bestflow.api.forecasts import patient_forecast, workforce_forecast
 from bestflow.api.workforce_research import workforce_research_metrics, predict_workforce_research
 from bestflow.api.icu_capacity import icu_capacity_metrics
+from bestflow.api.ny_beds import historical_forecast, research_metrics as ny_metrics
 
 _MAX_BODY_BYTES = 1_000_000
 
@@ -152,6 +153,13 @@ def create_app():
             if metrics is None:
                 return _json_response(start_response, "503 Service Unavailable", {"error": "icu_capacity_model_not_trained"})
             return _json_response(start_response, "200 OK", metrics)
+        if path == "/api/v1/ny-beds/research-metrics":
+            if method != "GET":
+                return _json_response(start_response, "405 Method Not Allowed", {"error": "method_not_allowed"})
+            try:
+                return _json_response(start_response, "200 OK", ny_metrics())
+            except OSError:
+                return _json_response(start_response, "503 Service Unavailable", {"error": "ny_model_unavailable"})
         if path == "/health":
             if method != "GET":
                 return _json_response(start_response, "405 Method Not Allowed", {"error": "method_not_allowed"})
@@ -164,7 +172,8 @@ def create_app():
             "/api/v1/patient-flow/summary": ("POST", _patient_flow),
             "/api/v1/workforce/coverage": ("POST", _workforce_coverage),
             "/api/v1/patient-flow/forecast": ("POST", patient_forecast),
-            "/api/v1/workforce/forecast": ("POST", workforce_forecast)}
+            "/api/v1/workforce/forecast": ("POST", workforce_forecast),
+            "/api/v1/ny-beds/historical-forecast": ("POST", historical_forecast)}
         if path not in handlers:
             return _json_response(start_response, "404 Not Found", {"error": "not_found"})
         expected_method, handler = handlers[path]
