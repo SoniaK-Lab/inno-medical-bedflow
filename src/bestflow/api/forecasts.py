@@ -22,6 +22,15 @@ def _time(value):
     return parsed
 
 
+def _finite_number(value):
+    if type(value) not in (int, float):
+        return False
+    try:
+        return isfinite(value)
+    except OverflowError:
+        return False
+
+
 def _document(document, *, row_fields, endpoint):
     if (
         not isinstance(document, dict)
@@ -59,7 +68,7 @@ def patient_forecast(document):
                 f"history[{index}].event_type must be admission, transfer, or discharge"
             )
         count = row["count"]
-        if type(count) not in (int, float) or not isfinite(count) or count < 0:
+        if not _finite_number(count) or count < 0:
             raise ValueError(
                 f"history[{index}].count must be a finite non-negative number"
             )
@@ -86,8 +95,7 @@ def workforce_forecast(document):
             raise ValueError(f"history[{index}].role must be a non-empty string")
         count = row["required_headcount"]
         if (
-            type(count) not in (int, float)
-            or not isfinite(count)
+            not _finite_number(count)
             or count < 0
         ):
             raise ValueError(
