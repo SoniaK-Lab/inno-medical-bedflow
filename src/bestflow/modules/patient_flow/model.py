@@ -8,6 +8,15 @@ from bestflow.models import forecast_hourly_series
 _EVENT_TYPES = {"admission", "transfer", "discharge"}
 
 
+def _finite_non_negative(value):
+    if type(value) not in (int, float) or value < 0:
+        return False
+    try:
+        return isfinite(value)
+    except OverflowError:
+        return False
+
+
 def forecast_patient_flow(history, *, as_of: datetime, horizon_hours=24):
     if not isinstance(as_of, datetime) or as_of.tzinfo is None or as_of.utcoffset() is None:
         raise ValueError("as_of must be timezone-aware")
@@ -28,7 +37,7 @@ def forecast_patient_flow(history, *, as_of: datetime, horizon_hours=24):
             raise ValueError("History timestamps must not be future-dated")
 
         count = row["count"]
-        if type(count) not in (int, float) or not isfinite(count) or count < 0:
+        if not _finite_non_negative(count):
             raise ValueError("Patient-flow counts must be finite non-negative numbers")
         grouped.setdefault(kind, []).append({"timestamp": stamp, "count": count})
 
