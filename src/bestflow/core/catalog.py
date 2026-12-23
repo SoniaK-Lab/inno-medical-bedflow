@@ -104,7 +104,6 @@ _MODULES: tuple[dict[str, Any], ...] = (
         "endpoints": ["GET /api/v1/ny-beds/research-metrics", "POST /api/v1/ny-beds/historical-forecast"],
         "data_sources": ["NY HERDS 2022 and 2025 research datasets and model artifacts"],
         "limitations": ["Historical research replay; not a live feed or real-time bed assignment service."],
-        "requires_local_artifacts": True,
     },
     {
         "id": "utah_room_occupancy_research",
