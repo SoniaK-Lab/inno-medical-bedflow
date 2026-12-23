@@ -5,6 +5,7 @@
 | [external/ny_herds](external/ny_herds/) | ظرفیت و اشغال بیمارستان‌های نیویورک در ۲۰۲۲ و ۲۰۲۵ | بله |
 | [sample](sample/) | نمونه‌های مصنوعی اقامت و بخش | بله |
 | [external/utah_adt](external/utah_adt/) | فایل اصلی و مستندات اشغال اتاق Utah | بله |
+| [external/rki_national](external/rki_national/) | آرشیو رسمی ملی ظرفیت ICU آلمان تا ۲۲ دسامبر ۲۰۲۶ (CC BY 4.0)، ۷٬۴۰۷ رکورد | بله |
 | [external/rki_icu](external/rki_icu/) | بستهٔ نسخه‌دار ICU، مجوز و مدل تاریخی | بله |
 | `raw/rki_icu/2023-04-04/` | دادهٔ ملی سازگار با آموزش مدل | محلی |
 | `raw/rki_icu/2026-12-21/` | داده‌های ملی و ایالتی با ساختار جدید | محلی |
