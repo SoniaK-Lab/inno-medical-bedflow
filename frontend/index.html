@@ -62,6 +62,17 @@ main{min-width:0}.topbar{background:#fff;border-bottom:1px solid var(--line);pad
 <label>Historical date <input id="nyDate" type="date" min="2025-01-02" max="2025-10-06" value="2025-10-06" required></label>
 <button class="btn" type="submit">Run forecast</button></form>
 <p id="nyStatus" role="status"></p><div id="nyForecast" class="tablewrap"></div></div>
+<div class="card" style="margin-top:14px"><div class="cardtitle">Historical model reliability — NY HERDS 2025</div>
+<p class="notice">Research-only evaluation: chronological 2025 calibration and later evaluation target dates. Not a new independent holdout. Hospital observations are correlated; interval coverage is descriptive, not guaranteed.</p>
+<form id="nyReliabilityForm" style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+<label>Unit <select id="nyReliabilityUnit"><option value="icu">ICU</option><option value="acute">Acute care</option></select></label>
+<label>Lead days <select id="nyReliabilityLead"><option value="1">1</option><option value="3">3</option><option value="7" selected>7</option></select></label>
+<label>Target coverage <select id="nyReliabilityCoverage"><option value="0.8">80%</option><option value="0.9" selected>90%</option><option value="0.95">95%</option></select></label>
+<button class="btn" type="submit">Evaluate real archive</button></form>
+<p id="nyReliabilityStatus" role="status">No historical evaluation requested yet.</p>
+<div id="nyReliabilitySummary" class="tablewrap"></div>
+<div class="tablewrap" id="nyReliabilitySites"></div>
+</div>
 </section>
 <section class="section" id="innovation"><div class="sectionhead"><div><h2>Innovation Lab — research diagnostics</h2><p>Capacity data quality, aggregate surge scenarios and model quality monitoring. Experimental only.</p></div><span class="badge warn">Prototype</span></div><div class="grid three"><div class="card"><div class="cardtitle">Capacity Sentinel</div><div class="cardhint">Historical aggregate data checks</div><div id="innovationCapacity" class="empty">Run a synthetic sample</div><button class="btn secondary" id="runCapacity">Check sample</button></div><div class="card"><div class="cardtitle">Surge Lab</div><div class="cardhint">Nonclinical scenario arithmetic</div><div id="innovationSurge" class="empty">Run a synthetic sample</div><button class="btn secondary" id="runSurge">Simulate sample</button></div><div class="card"><div class="cardtitle">Model Watch</div><div class="cardhint">Retrospective forecast error review</div><div id="innovationWatch" class="empty">Run a synthetic sample</div><button class="btn secondary" id="runWatch">Monitor sample</button></div></div><div class="grid three" style="margin-top:12px"><div class="card"><div class="cardtitle">Uncertainty Lab</div><div class="cardhint">Chronological split-conformal interval evaluation</div><div id="innovationUncertainty" class="empty">Run a synthetic sample</div><button class="btn secondary" id="runUncertainty">Evaluate intervals</button></div><div class="card"><div class="cardtitle">Facility Scorecard</div><div class="cardhint">Macro and micro forecast quality by facility</div><div id="innovationFacility" class="empty">Run a synthetic sample</div><button class="btn secondary" id="runFacility">Compare facilities</button></div></div><p class="notice" style="margin-top:12px">These tools process synthetic aggregate samples. They do not use patient identities, trigger clinical alerts, allocate beds or connect to live hospital feeds.</p></section>
 <section class="section" id="realdata"><div class="sectionhead"><div><h2>06 / Real-data occupancy study</h2><p>Retrospective external-data experiment using the University of Utah ADT room-occupancy workbook (2018 study period; dates redacted).</p></div><span class="badge">Real, de-identified source data</span></div>
@@ -341,6 +352,33 @@ $("nyForm").addEventListener("submit",async e=>{
  }catch(e){$("nyStatus").textContent=e.message;}
 });
 loadNY();
+
+$("nyReliabilityForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+ $("nyReliabilityStatus").textContent="Evaluating archived 2025 facility-day records…";
+ $("nyReliabilitySummary").replaceChildren();$("nyReliabilitySites").replaceChildren();
+ try{
+  const result=await nyRequest("/api/v1/ny-beds/reliability",{
+   unit:$("nyReliabilityUnit").value,lead_days:Number($("nyReliabilityLead").value),
+   coverage:Number($("nyReliabilityCoverage").value),minimum_pairs:5});
+  const ev=result.evaluation, f=result.facility_summary;
+  $("nyReliabilityStatus").textContent="Calibration through "+result.calibration.target_end+
+    " ("+result.calibration.pairs+" pairs), evaluation "+ev.target_start+" to "+ev.target_end+
+    " ("+ev.pairs+" pairs).";
+  nyTable("nyReliabilitySummary",["Metric","Retrospective result"],[
+   ["Model",result.selected_model],["Held-out MAE (beds)",num(ev.metrics.mae)],
+   ["Persistence MAE (beds)",num(ev.metrics.persistence_mae)],
+   ["Empirical interval coverage",num(100*ev.empirical_interval_coverage)+"%"],
+   ["Interval radius (beds)",ev.interval_radius===null?"Unbounded":num(ev.interval_radius)],
+   ["Qualified facilities",f.qualified_facilities],
+   ["Macro MAE (beds)",f.macro_mae===null?"Not available":num(f.macro_mae)],
+   ["Micro MAE (beds)",f.micro_mae===null?"Not available":num(f.micro_mae)],
+   ["Excluded facilities",f.excluded_facilities]]);
+  nyTable("nyReliabilitySites",["Facility PFI","Scored pairs","MAE","Persistence MAE"],
+   f.metrics.slice().sort((a,b)=>b.mae-a.mae).slice(0,15).map(x=>[x.facility,x.pairs,num(x.mae),num(x.persistence_mae)]));
+ }catch(e){$("nyReliabilityStatus").textContent="Archive evaluation unavailable: "+e.message;}
+});
+
 
 
 async function innovationRun(path,data,target){const el=$(target);el.textContent="Calculating…";try{const result=await post(path,data);el.textContent=JSON.stringify(result.payload,null,2);el.style.whiteSpace="pre-wrap";el.style.textAlign="left";el.style.maxHeight="220px";el.style.overflow="auto"}catch(error){el.textContent="Research API unavailable: "+error.message}}

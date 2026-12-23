@@ -17,6 +17,7 @@ from bestflow.innovation.surge_lab import run as surge_lab
 from bestflow.innovation.model_watch import monitor as model_watch
 from bestflow.innovation.uncertainty_lab import evaluate as uncertainty_lab
 from bestflow.innovation.facility_scorecard import report as facility_scorecard
+from bestflow.api.ny_reliability import evaluate as ny_reliability
 
 _MAX_BODY_BYTES = 1_000_000
 
@@ -183,7 +184,8 @@ def create_app():
             "/api/v1/innovation/surge-lab": ("POST", surge_lab),
             "/api/v1/innovation/model-watch": ("POST", model_watch),
             "/api/v1/innovation/uncertainty-lab": ("POST", uncertainty_lab),
-            "/api/v1/innovation/facility-scorecard": ("POST", facility_scorecard)}
+            "/api/v1/innovation/facility-scorecard": ("POST", facility_scorecard),
+            "/api/v1/ny-beds/reliability": ("POST", ny_reliability)}
         if path not in handlers:
             return _json_response(start_response, "404 Not Found", {"error": "not_found"})
         expected_method, handler = handlers[path]
