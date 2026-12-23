@@ -81,9 +81,12 @@ class BestFlowApiTests(unittest.TestCase):
         self.assertEqual(captured["status"], "200 OK")
         self.assertEqual(captured["headers"]["Content-Type"], "text/html; charset=utf-8")
         self.assertIn("Hospital operations overview", body)
-        for section in ("overview", "emergency", "patient", "workforce", "forecasts", "icu", "realdata", "quality"):
+        for section in ("overview", "emergency", "patient", "workforce", "forecasts", "icu", "realdata", "quality", "modules"):
             self.assertIn('id="' + section + '"', body)
         self.assertIn("Load demo data", body)
+        self.assertIn("Module catalogue", body)
+        self.assertIn("moduleCatalogRows", body)
+        self.assertIn("/api/v1/modules", body)
         self.assertIn("MatchRN real-world workforce research", body)
         self.assertIn("/api/v1/workforce/research-metrics", body)
         self.assertIn("/api/v1/patient-flow/forecast", body)
