@@ -38,7 +38,7 @@ class NewModuleApiTests(unittest.TestCase):
         captured = {}
         def start(status, headers): captured["status"] = status
         body = json.loads(b"".join(self.app(env, start)))
-        self.assertEqual(body["modules"], ["emergency_flow","patient_flow","workforce_coverage","patient_flow_forecast","workforce_demand_forecast","icu_capacity_intelligence"])
+        self.assertEqual(body["modules"], ["emergency_flow","patient_flow","workforce_coverage","patient_flow_forecast","workforce_demand_forecast","icu_capacity_intelligence","capacity_sentinel","surge_lab","model_watch","uncertainty_lab","facility_scorecard"])
 
 if __name__ == "__main__":
     unittest.main()
