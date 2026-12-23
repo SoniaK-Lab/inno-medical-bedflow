@@ -22,8 +22,28 @@ Bind to loopback for local development. The example server is not a production s
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/health` | Liveness response |
-| GET | `/api/v1/modules` | Lists module capabilities in this build |
+| GET | `/api/v1/modules` | Lists implemented, research-only, and planned capabilities with status metadata |
 | POST | `/api/v1/emergency/summary` | Computes a descriptive summary from a supplied event batch |
+
+### Module catalogue response
+
+`GET /api/v1/modules` preserves the legacy `modules` array of runtime module identifiers and adds a versioned product catalogue:
+
+- `catalog_version`: catalogue schema version.
+- `modules`: backward-compatible list of the original runtime module identifiers.
+- `capabilities`: detailed records with `id`, `name`, `domain`, `status`, summary, capabilities, endpoints, data sources and limitations.
+- `status_definitions`: meaning of each lifecycle status.
+- `summary`: counts grouped by status.
+
+The current status values are:
+
+| Status | Meaning |
+|---|---|
+| `prototype` | A limited runnable prototype exists; local validation is still required. |
+| `research_only` | An offline/research path exists and is not an operational hospital service. |
+| `planned` | Defined in product architecture or roadmap; no complete runtime module exists. |
+
+Catalogue presence does not imply that an endpoint is available, a research artifact has been installed, or a feature is production-ready. Research endpoints may return HTTP 503 when their local artifacts are absent. The catalogue is descriptive metadata; it does not replace authorization or endpoint-level access controls.
 
 The summary endpoint accepts a JSON object containing exactly `as_of` and `visits`. Timestamps must be ISO-8601 and include a UTC offset. Each visit requires a pseudonymous `visit_id` and `arrived_at`; assessment and departure timestamps are optional. Request bodies are limited to 1 MB. The response follows the shared `ModuleResult` envelope and does not echo visit identifiers.
 

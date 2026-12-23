@@ -43,6 +43,33 @@ class ForecastModelTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             forecast_workforce_demand(history, as_of=START + timedelta(days=5))
 
+    def test_rejects_malformed_patient_forecast_rows(self):
+        history = [
+            {"timestamp": START + timedelta(hours=i), "event_type": "admission", "count": 3}
+            for i in range(72)
+        ]
+        history[0]["event_type"] = ["admission"]
+        with self.assertRaisesRegex(ValueError, "event_type"):
+            forecast_patient_flow(history, as_of=AS_OF, horizon_hours=6)
+
+        history[0]["event_type"] = "admission"
+        history[0]["timestamp"] = datetime(2026, 12, 1)
+        with self.assertRaisesRegex(ValueError, "UTC offset"):
+            forecast_patient_flow(history, as_of=AS_OF, horizon_hours=6)
+
+    def test_rejects_invalid_workforce_forecast_values(self):
+        history = [
+            {"timestamp": START + timedelta(hours=i), "role": "nurse", "required_headcount": 4}
+            for i in range(72)
+        ]
+        history[0]["required_headcount"] = True
+        with self.assertRaisesRegex(ValueError, "finite non-negative"):
+            forecast_workforce_demand(history, as_of=AS_OF, horizon_hours=6)
+
+    def test_rejects_non_finite_empirical_error_band(self):
+        with self.assertRaisesRegex(ValueError, "numeric range"):
+            forecast_hourly_series([1e308] * 48 + [0.0], horizon=1)
+
     def test_weekly_seasonal_candidate_and_empirical_interval(self):
         values = [float(i % 168) for i in range(504)]
         result = forecast_hourly_series(values, horizon=12)

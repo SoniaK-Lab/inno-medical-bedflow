@@ -4,6 +4,8 @@
 
 Create a comprehensive, extensible hospital platform without coupling every workflow to one large application component. The initial architecture is an **API-first modular monolith** with clear domain boundaries, shared platform services, and explicit data contracts. This is simpler to test and deploy than premature microservices while retaining a path to service extraction.
 
+**Detailed functional design:** [Persian module specification](BESTFLOW_MODULE_SPECIFICATION_FA.md) · [Module catalogue](BESTFLOW_MODULE_CATALOG.md).
+
 ## 2. Logical architecture
 
 ```mermaid
@@ -45,6 +47,7 @@ Each module owns its domain vocabulary, validation rules, application services, 
 - Pharmacy and inventory: stock, expiry, replenishment, procurement signals.
 - Equipment: asset registry, availability, maintenance, downtime.
 - Appointments and clinics: scheduling, cancellations, attendance, waiting time.
+- Diagnostics: laboratory and imaging workflow analytics.
 - Finance: billing, revenue and cost analytics, subject to financial-system integration.
 - Facilities: energy, building services, maintenance requests.
 - Quality and safety: incidents, audits, quality indicators, safety surveillance.
@@ -100,7 +103,51 @@ Suggested common result envelope:
 
 The timestamp placeholders are illustrative; production responses must use actual timestamps. The `result_type` distinction must be preserved through APIs, reports, and dashboards.
 
-## 5. Suggested repository evolution
+## 5. Cross-module interaction and data ownership
+
+Modules must consume other domains through versioned contracts or application services, not by reaching into another module's private tables or internal classes.
+
+| Producer | Consumer | Example contract | Important constraint |
+|---|---|---|---|
+| Patient Flow | Bed & Capacity | Admission, transfer and discharge events | Events alone do not prove bed availability |
+| Emergency | Dashboard / Workforce | Arrival volume and observed wait metrics | Descriptive counts are not clinical triage |
+| Bed & Capacity | Dashboard / Simulation | Capacity snapshot and provenance | Capacity needs an authoritative bed inventory |
+| Workforce | Dashboard | Aggregate role/shift coverage | Does not establish safe staffing |
+| Forecasting | Domain modules | Forecast with horizon, model and data cutoff | Prediction is not an observed fact |
+| Inventory / Pharmacy | Risk / Dashboard | Stock level and replenishment lead time | Drug decisions remain governed by pharmacy workflows |
+| Equipment | Operations / Dashboard | Availability and maintenance downtime | Device fitness requires local equipment governance |
+| All modules | Data quality | Source, freshness and validation status | Missing data must not be silently changed to zero |
+
+### Example end-to-end operational scenario
+
+An increase in emergency arrivals can be analyzed across modules as follows:
+
+1. Emergency summarizes supplied visit events and arrival patterns.
+2. Patient Flow describes admission, transfer and discharge events.
+3. Bed & Capacity contributes availability only when backed by authoritative capacity and status sources.
+4. Workforce reports aggregate coverage against supplied requirements.
+5. Forecasting produces predictions only when the time series passes validation.
+6. Simulation compares explicit hypothetical changes with a baseline.
+7. Dashboard labels observed, predicted and scenario results separately.
+
+This is a target integration pattern; it is not evidence that all steps are currently connected as a live hospital workflow.
+
+## 6. Data semantics and quality
+
+Every data feed should define:
+
+- Source system and data owner.
+- Event time versus ingestion time.
+- Time zone and clock synchronization assumptions.
+- Units, code sets and local terminology mappings.
+- Duplicate detection and idempotency behavior.
+- Missingness, late-arriving events and correction policy.
+- Data freshness objective and quality checks.
+- Permitted purpose, retention and access scope.
+
+A missing or invalid observation must remain distinguishable from a measured zero. Aggregations must document their population, time window, numerator and denominator.
+
+## 7. Suggested repository evolution
 
 ```text
 src/bestflow/
@@ -133,7 +180,7 @@ src/bestflow/
     his/
   data/                 # ingestion and canonical data access
 
-frontend/               # introduced when the API contracts stabilize
+frontend/
 tests/
 docs/
 deployment/
@@ -141,11 +188,13 @@ deployment/
 
 This is a target structure, not a request to move existing files immediately. Preserve current import paths and tests during the first migration; introduce compatibility wrappers and move code incrementally.
 
-## 6. Technology direction
+## 8. Technology direction
 
 A pragmatic starting stack is Python and FastAPI for backend APIs; PostgreSQL for transactional data; a separate analytical store only when justified; React and TypeScript for the web interface; Pandas/NumPy and scikit-learn/statsmodels for analytics; OR-Tools for constrained optimization; Docker for reproducible deployment; and standard observability tooling. Final selection depends on hospital IT constraints, hosting requirements, integration contracts, and security review.
 
-## 7. Security, privacy, and safety by design
+The existing API foundation is a dependency-free local WSGI prototype. The technology direction above is a target, not a claim that FastAPI, React, Docker or OR-Tools are already implemented.
+
+## 9. Security, privacy, and safety by design
 
 - Apply least-privilege access and separation of duties.
 - Encrypt data in transit and at rest; manage secrets outside source control.
@@ -157,10 +206,10 @@ A pragmatic starting stack is Python and FastAPI for backend APIs; PostgreSQL fo
 - Keep consequential clinical decisions and high-impact operational actions under authorized human control.
 - Assess applicable local law and, where relevant, GDPR and medical-device/software requirements before deployment.
 
-## 8. Architecture decision records to create
+## 10. Architecture decision records to create
 
 Before production implementation, record decisions for: identity provider; tenant and hospital isolation; transactional versus analytical storage; event transport; FHIR/HL7 scope; model registry and monitoring; deployment topology; data residency; and backup/recovery objectives.
 
-## 9. Current-state boundary
+## 11. Current-state boundary
 
 The existing `inno-medical-bedflow` codebase remains the first capability area. The Utah source is de-identified room-occupancy data, not a complete operational ADT feed and not a source of ward-level or licensed bed capacity. No capacity-risk alert, clinical workflow, live integration, or whole-hospital claim should be presented as validated based on that dataset.

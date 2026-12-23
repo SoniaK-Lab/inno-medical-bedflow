@@ -46,12 +46,23 @@ def forecast_hourly_series(values, *, horizon=24):
         for model in candidates:
             errors[model].append(abs(actual - _predict(prefix, model, 1)[0]))
 
-    mae = {model: round(mean(values), 4) for model, values in errors.items()}
+    mae = {model: round(mean(model_errors), 4) for model, model_errors in errors.items()}
     selected = min(candidates, key=lambda model: (mae[model], model))
     residuals = errors[selected]
     radius = _quantile(residuals, 0.90) if residuals else 0.0
     point = _predict(series, selected, horizon)
-    forecast = [round(v, 3) for v in point]
+
+    # Python's JSON encoder permits Infinity by default, but Infinity is not
+    # valid JSON. Fail explicitly rather than leaking non-finite forecast bands.
+    lower, upper = [], []
+    for value in point:
+        upper_value = value + radius
+        if not isfinite(value) or not isfinite(upper_value):
+            raise ValueError("Forecast or empirical error band exceeds the supported numeric range")
+        lower.append(round(max(0.0, value - radius), 3))
+        upper.append(round(upper_value, 3))
+
+    forecast = [round(value, 3) for value in point]
     return {
         "model": selected,
         "horizon_hours": horizon,
@@ -59,8 +70,8 @@ def forecast_hourly_series(values, *, horizon=24):
         "prediction_interval": {
             "level": 0.90,
             "method": "pooled_rolling_origin_one_step_absolute_error",
-            "lower": [round(max(0.0, v - radius), 3) for v in point],
-            "upper": [round(v + radius, 3) for v in point],
+            "lower": lower,
+            "upper": upper,
             "absolute_error_radius": round(radius, 3),
         },
         "validation": {

@@ -12,6 +12,12 @@ from bestflow.api.forecasts import patient_forecast, workforce_forecast
 from bestflow.api.workforce_research import workforce_research_metrics, predict_workforce_research
 from bestflow.api.icu_capacity import icu_capacity_metrics
 from bestflow.api.ny_beds import historical_forecast, research_metrics as ny_metrics
+from bestflow.core.catalog import (
+    LEGACY_IMPLEMENTED_MODULE_IDS,
+    STATUS_DEFINITIONS,
+    get_module_catalog,
+    get_module_catalog_summary,
+)
 
 _MAX_BODY_BYTES = 1_000_000
 
@@ -167,7 +173,15 @@ def create_app():
         if path == "/api/v1/modules":
             if method != "GET":
                 return _json_response(start_response, "405 Method Not Allowed", {"error": "method_not_allowed"})
-            return _json_response(start_response, "200 OK", {"modules": ["emergency_flow", "patient_flow", "workforce_coverage", "patient_flow_forecast", "workforce_demand_forecast", "icu_capacity_intelligence"]})
+            # Keep the original module-name list for existing clients and add a
+            # lifecycle-aware catalogue for clients that need product discovery.
+            return _json_response(start_response, "200 OK", {
+                "catalog_version": "1.0",
+                "modules": list(LEGACY_IMPLEMENTED_MODULE_IDS),
+                "capabilities": get_module_catalog(),
+                "status_definitions": dict(STATUS_DEFINITIONS),
+                "summary": get_module_catalog_summary(),
+            })
         handlers = {"/api/v1/emergency/summary": ("POST", _emergency_summary),
             "/api/v1/patient-flow/summary": ("POST", _patient_flow),
             "/api/v1/workforce/coverage": ("POST", _workforce_coverage),
