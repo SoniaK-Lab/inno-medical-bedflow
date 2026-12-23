@@ -7,7 +7,7 @@ BestFlow ابزار پژوهشی تحلیل عملیات بیمارستان اس
 
 > **دامنهٔ استفاده** — شواهد [TRL 4](docs/TRL.md) به هستهٔ آزمایشگاهی با دادهٔ مصنوعی مربوط است. اتصال زنده به HIS/EHR، احراز هویت و ممیزی دسترسی در این نسخه پیاده نشده‌اند. سرور را فقط روی رایانهٔ محلی اجرا کنید. اطلاعات هویتی و بالینی واقعی وارد نکنید. خروجی‌ها برای تصمیم‌گیری بالینی، ترخیص یا تعیین تعداد ایمن کارکنان اعتبارسنجی نشده‌اند.
 
-[معرفی محصول](BESTFLOW.md) · [معماری](docs/BESTFLOW_ARCHITECTURE.md) · [فهرست ماژول‌ها](docs/BESTFLOW_MODULE_CATALOG.md) · [نقشهٔ راه](docs/BESTFLOW_ROADMAP.md)
+[معرفی محصول](BESTFLOW.md) · [معماری](docs/BESTFLOW_ARCHITECTURE.md) · [فهرست ماژول‌ها](docs/BESTFLOW_MODULE_CATALOG.md) · [مشخصات تفصیلی ماژول‌ها (فارسی)](docs/BESTFLOW_MODULE_SPECIFICATION_FA.md) · [نقشهٔ راه](docs/BESTFLOW_ROADMAP.md)
 
 [راهنمای ساختار داده‌ها و آماده‌سازی ICU و Utah](data/README.md)
 
